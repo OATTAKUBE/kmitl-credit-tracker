@@ -10,15 +10,16 @@ export interface UploadViewProps {
 }
 
 const dropzoneBaseClasses =
-  'relative border-2 border-dashed rounded-3xl p-6 sm:p-10 text-center transition-all cursor-pointer select-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F7] focus-visible:outline-none';
+  'relative border-2 border-dashed rounded-3xl p-6 sm:p-10 text-center transition-all select-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F7] focus-visible:outline-none';
 
 const dropzoneDragOverClasses =
-  'border-[#DC2626] bg-[#FEF2F2] shadow-md scale-[1.01]';
+  'cursor-pointer border-[#DC2626] bg-[#FEF2F2] shadow-md scale-[1.01]';
 
 const dropzoneIdleClasses =
-  'border-[#EAE6E1] bg-[#FFFFFF] hover:border-[#DC2626]/70 hover:bg-[#FEF2F2]/40 shadow-sm';
+  'cursor-pointer border-[#EAE6E1] bg-[#FFFFFF] hover:border-[#DC2626]/70 hover:bg-[#FEF2F2]/40 shadow-sm';
 
-const dropzoneProcessingClasses = 'pointer-events-none opacity-75';
+const dropzoneProcessingClasses =
+  'pointer-events-none cursor-wait border-[#EAE6E1] bg-[#FAF9F7] shadow-sm';
 
 const iconTileClasses =
   'w-16 h-16 rounded-2xl bg-[#FEF2F2] border border-[#FECACA] flex items-center justify-center text-[#DC2626]';
@@ -43,6 +44,9 @@ export const UploadView: React.FC<UploadViewProps> = ({
 
   const handleDragLeave = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
+    if (e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget)) {
+      return;
+    }
     setIsDragOver(false);
   };
 
@@ -79,9 +83,11 @@ export const UploadView: React.FC<UploadViewProps> = ({
     }
   };
 
-  const dropzoneStateClasses = isDragOver
-    ? dropzoneDragOverClasses
-    : dropzoneIdleClasses;
+  const dropzoneStateClasses = isProcessing
+    ? dropzoneProcessingClasses
+    : isDragOver
+      ? dropzoneDragOverClasses
+      : dropzoneIdleClasses;
 
   return (
     <div className="w-full max-w-2xl mx-auto space-y-6">
@@ -108,15 +114,9 @@ export const UploadView: React.FC<UploadViewProps> = ({
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
-        className={[
-          dropzoneBaseClasses,
-          dropzoneStateClasses,
-          isProcessing ? dropzoneProcessingClasses : '',
-        ]
-          .filter(Boolean)
-          .join(' ')}
+        className={`${dropzoneBaseClasses} ${dropzoneStateClasses}`}
       >
-        <div className="flex flex-col items-center justify-center space-y-4">
+        <div className="pointer-events-none flex flex-col items-center justify-center space-y-4">
           <div className={iconTileClasses}>
             {isProcessing ? (
               <Loader2 className="w-8 h-8 animate-spin" aria-hidden="true" />

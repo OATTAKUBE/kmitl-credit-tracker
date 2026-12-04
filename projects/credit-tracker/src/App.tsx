@@ -98,7 +98,6 @@ export const App: React.FC = () => {
               </label>
               <select
                 id="curriculum-select"
-                aria-label="เลือกหลักสูตรการศึกษา"
                 value={currentCurriculum}
                 onChange={(e) => handleCurriculumChange(e.target.value as CurriculumId)}
                 className={selectControlClasses}

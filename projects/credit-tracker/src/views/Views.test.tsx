@@ -126,6 +126,65 @@ describe('UploadView Component', () => {
     expect(handleUpload).toHaveBeenCalledWith(textFile);
     expect(handleUpload).toHaveBeenCalledTimes(2);
   });
+
+  it('should preserve drag-over highlight when dragLeave targets a child element and clear it on outside leave', () => {
+    render(
+      <UploadView
+        onFileUpload={vi.fn()}
+        isProcessing={false}
+        error={null}
+      />
+    );
+
+    const dropzone = screen.getByRole('button', {
+      name: /คลิกหรือลากไฟล์ใบทรานสคริปต์ PDF/,
+    });
+    const heading = screen.getByRole('heading', { level: 2 });
+
+    fireEvent.dragOver(dropzone);
+    expect(dropzone.classList.contains('scale-[1.01]')).toBe(true);
+    expect(dropzone.classList.contains('bg-[#FEF2F2]')).toBe(true);
+
+    fireEvent(
+      dropzone,
+      new MouseEvent('dragleave', {
+        bubbles: true,
+        relatedTarget: heading,
+      })
+    );
+    expect(dropzone.classList.contains('scale-[1.01]')).toBe(true);
+    expect(dropzone.classList.contains('bg-[#FEF2F2]')).toBe(true);
+
+    fireEvent(
+      dropzone,
+      new MouseEvent('dragleave', {
+        bubbles: true,
+        relatedTarget: document.body,
+      })
+    );
+    expect(dropzone.classList.contains('scale-[1.01]')).toBe(false);
+    expect(dropzone.classList.contains('bg-[#FEF2F2]')).toBe(false);
+  });
+
+  it('should keep full-contrast styling without opacity-75 when isProcessing is true', () => {
+    render(
+      <UploadView
+        onFileUpload={vi.fn()}
+        isProcessing={true}
+        error={null}
+      />
+    );
+
+    const dropzone = screen.getByRole('button', {
+      name: /คลิกหรือลากไฟล์ใบทรานสคริปต์ PDF/,
+    });
+    expect(dropzone.getAttribute('aria-busy')).toBe('true');
+    expect(dropzone.getAttribute('aria-disabled')).toBe('true');
+    expect(dropzone.classList.contains('opacity-75')).toBe(false);
+    expect(dropzone.classList.contains('cursor-wait')).toBe(true);
+    expect(dropzone.classList.contains('pointer-events-none')).toBe(true);
+    expect(dropzone.classList.contains('cursor-pointer')).toBe(false);
+  });
 });
 
 describe('StudentSummaryView Component', () => {
