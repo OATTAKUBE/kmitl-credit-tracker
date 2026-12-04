@@ -1,4 +1,5 @@
-import React from 'react';
+import type React from 'react';
+import { useId } from 'react';
 import { Clock, BookOpen, Calendar } from 'lucide-react';
 import type { CourseEntry } from '../models/types';
 
@@ -6,75 +7,103 @@ export interface InProgressViewProps {
   courses: CourseEntry[];
 }
 
+const sectionCardClasses =
+  'bg-[#FFFFFF] border border-[#EAE6E1] rounded-3xl p-4 sm:p-6 shadow-xs space-y-5';
+
+const headerRowClasses =
+  'flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3';
+
+const headerIconClasses =
+  'w-9 h-9 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] flex items-center justify-center text-[#B45309] shrink-0';
+
+const summaryBadgeClasses =
+  'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold tabular-nums shrink-0 self-start sm:self-auto bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]';
+
+const emptyStateClasses =
+  'bg-[#FAF9F7] border border-[#EAE6E1] rounded-2xl p-6 text-center space-y-2';
+
+const courseRowClasses =
+  'bg-[#FFFFFF] border border-[#EAE6E1] hover:border-[#FDE68A] rounded-2xl p-3.5 sm:p-4 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+
+const courseCodeBadgeClasses =
+  'font-mono tabular-nums text-xs font-semibold text-[#B45309] bg-[#FFFBEB] px-2 py-0.5 rounded-md border border-[#FDE68A]';
+
+const semesterBadgeClasses =
+  'inline-flex items-center gap-1 text-xs text-[#52525B] bg-[#FAF9F7] px-2 py-0.5 rounded-md border border-[#EAE6E1] tabular-nums';
+
+const statusBadgeClasses =
+  'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]';
+
 export const InProgressView: React.FC<InProgressViewProps> = ({ courses }) => {
+  const headingId = useId();
   const totalInProgressCredits = courses.reduce((sum, c) => sum + c.credits, 0);
 
   return (
-    <div className="bg-slate-900/80 border border-slate-800 rounded-3xl p-6 shadow-xl backdrop-blur-sm space-y-5">
+    <section aria-labelledby={headingId} className={sectionCardClasses}>
       {/* Header */}
-      <div className="flex items-center justify-between flex-wrap gap-2">
-        <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
-            <Clock className="w-5 h-5" />
+      <div className={headerRowClasses}>
+        <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+          <div className={headerIconClasses}>
+            <Clock className="w-5 h-5" aria-hidden="true" />
           </div>
-          <div>
-            <h3 className="text-base font-semibold text-slate-100">
+          <div className="min-w-0 flex-1">
+            <h2 id={headingId} className="text-base font-semibold text-[#18181B]">
               รายวิชาที่กำลังศึกษา (In-Progress Courses)
-            </h3>
-            <p className="text-xs text-slate-400">
+            </h2>
+            <p className="text-xs sm:text-sm text-[#52525B]">
               รายวิชาที่ลงทะเบียนเรียนในภาคการศึกษาปัจจุบันและยังไม่มีผลการเรียน (ยังไม่คิดเป็นหน่วยกิตสะสม)
             </p>
           </div>
         </div>
 
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/30">
+        <span className={summaryBadgeClasses}>
           {courses.length} วิชา ({totalInProgressCredits} หน่วยกิต)
         </span>
       </div>
 
       {/* Content */}
       {courses.length === 0 ? (
-        <div className="bg-slate-950/40 border border-slate-800/80 rounded-2xl p-6 text-center text-slate-400 text-xs">
-          <BookOpen className="w-8 h-8 text-slate-600 mx-auto mb-2" />
-          ไม่มีรายวิชาที่กำลังศึกษาอยู่ในขณะนี้ (บันทึกผลการเรียนครบทุกภาคการศึกษาแล้ว)
+        <div className={emptyStateClasses}>
+          <BookOpen className="w-8 h-8 text-[#71717A] mx-auto" aria-hidden="true" />
+          <p className="text-xs sm:text-sm text-[#52525B] leading-relaxed">
+            ไม่มีรายวิชาที่กำลังศึกษาอยู่ในขณะนี้ (บันทึกผลการเรียนครบทุกภาคการศึกษาแล้ว)
+          </p>
         </div>
       ) : (
-        <div className="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
+        <ul className="space-y-2.5">
           {courses.map((course, idx) => (
-            <div
+            <li
               key={`${course.code}-${course.semester}-${idx}`}
-              className="bg-slate-950/50 border border-slate-800/80 hover:border-slate-700/80 rounded-xl p-3.5 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              className={courseRowClasses}
             >
-              <div className="space-y-1">
+              <div className="space-y-1.5 min-w-0 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-mono text-xs font-semibold text-amber-300 bg-amber-950/60 px-2 py-0.5 rounded border border-amber-500/30">
-                    {course.code}
-                  </span>
-                  <span className="text-xs text-slate-400">
+                  <span className={courseCodeBadgeClasses}>{course.code}</span>
+                  <span className="text-xs font-medium text-[#52525B] tabular-nums">
                     {course.credits} หน่วยกิต
                   </span>
                   {course.semester && (
-                    <span className="inline-flex items-center gap-1 text-xs text-slate-400 bg-slate-800/60 px-2 py-0.5 rounded border border-slate-700/60">
-                      <Calendar className="w-3 h-3 text-slate-500" />
+                    <span className={semesterBadgeClasses}>
+                      <Calendar className="w-3 h-3 text-[#71717A] shrink-0" aria-hidden="true" />
                       {course.semester}
                     </span>
                   )}
                 </div>
-                <div className="text-sm font-medium text-slate-200">
+                <p className="text-sm font-medium text-[#18181B] leading-snug break-words">
                   {course.title}
-                </div>
+                </p>
               </div>
 
-              <div className="shrink-0">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/30">
-                  <Clock className="w-3.5 h-3.5" />
+              <div className="shrink-0 self-start sm:self-center">
+                <span className={statusBadgeClasses}>
+                  <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   กำลังศึกษา
                 </span>
               </div>
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
-    </div>
+    </section>
   );
 };
