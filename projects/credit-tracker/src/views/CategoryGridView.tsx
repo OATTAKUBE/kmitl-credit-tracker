@@ -1,7 +1,7 @@
 import type React from 'react';
 import { useMemo, useState } from 'react';
 import { CheckCircle2, Clock, Layers, LayoutGrid } from 'lucide-react';
-import type { CategoryId, CategoryProgress } from '../models/types';
+import type { CategoryId, CategoryProgress, CurriculumId } from '../models/types';
 import { CategoryCardView } from './CategoryCardView';
 import {
   aggregateMajorGroups,
@@ -13,6 +13,7 @@ import {
 export interface CategoryGridViewProps {
   categories: Record<string, CategoryProgress>;
   orderedCategoryIds?: CategoryId[];
+  curriculumId?: CurriculumId;
 }
 
 const headerIconTileClasses =
@@ -39,6 +40,7 @@ const groupCardUnselectedClasses =
 export const CategoryGridView: React.FC<CategoryGridViewProps> = ({
   categories,
   orderedCategoryIds,
+  curriculumId,
 }) => {
   const [selectedGroup, setSelectedGroup] = useState<MajorGroupFilter>('all');
 
@@ -47,19 +49,22 @@ export const CategoryGridView: React.FC<CategoryGridViewProps> = ({
     [categories, orderedCategoryIds]
   );
 
-  const visibleCategories = useMemo(
-    () => filterCategoriesByGroup(majorGroups, selectedGroup),
+  const activeGroup = useMemo(
+    () => majorGroups.find((group) => group.id === selectedGroup),
     [majorGroups, selectedGroup]
+  );
+
+  const effectiveSelectedGroup: MajorGroupFilter =
+    selectedGroup !== 'all' && !activeGroup ? 'all' : selectedGroup;
+
+  const visibleCategories = useMemo(
+    () => filterCategoriesByGroup(majorGroups, effectiveSelectedGroup),
+    [majorGroups, effectiveSelectedGroup]
   );
 
   const totalCategoryCount = useMemo(
     () => majorGroups.reduce((sum, group) => sum + group.categoryCount, 0),
     [majorGroups]
-  );
-
-  const activeGroup = useMemo(
-    () => majorGroups.find((group) => group.id === selectedGroup),
-    [majorGroups, selectedGroup]
   );
 
   const handleToggleGroup = (groupId: MajorGroupId) => {
@@ -89,10 +94,10 @@ export const CategoryGridView: React.FC<CategoryGridViewProps> = ({
 
         <button
           type="button"
-          aria-pressed={selectedGroup === 'all'}
+          aria-pressed={effectiveSelectedGroup === 'all'}
           onClick={() => setSelectedGroup('all')}
           className={`${allFilterBaseClasses} ${
-            selectedGroup === 'all' ? allFilterActiveClasses : allFilterInactiveClasses
+            effectiveSelectedGroup === 'all' ? allFilterActiveClasses : allFilterInactiveClasses
           }`}
         >
           <Layers className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -107,7 +112,7 @@ export const CategoryGridView: React.FC<CategoryGridViewProps> = ({
         className="grid grid-cols-1 md:grid-cols-3 gap-4"
       >
         {majorGroups.map((group) => {
-          const isSelected = selectedGroup === group.id;
+          const isSelected = effectiveSelectedGroup === group.id;
 
           return (
             <button
@@ -119,17 +124,17 @@ export const CategoryGridView: React.FC<CategoryGridViewProps> = ({
                 isSelected ? groupCardSelectedClasses : groupCardUnselectedClasses
               }`}
             >
-              <div className="space-y-3 w-full">
+              <span className="block space-y-3 w-full">
                 {/* Title & Status Badge */}
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
+                <span className="flex items-start justify-between gap-2">
+                  <span className="block min-w-0">
                     <span className="block text-sm sm:text-base font-bold text-[#18181B] leading-snug break-words">
                       {group.numberedTitleTH}
                     </span>
                     <span className="block text-xs text-[#52525B] font-medium mt-0.5">
                       {group.titleEN}
                     </span>
-                  </div>
+                  </span>
 
                   {group.isMet ? (
                     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0] shrink-0">
@@ -142,16 +147,16 @@ export const CategoryGridView: React.FC<CategoryGridViewProps> = ({
                       ยังไม่ครบ
                     </span>
                   )}
-                </div>
+                </span>
 
                 {/* Credits & In-progress Readout */}
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-xl sm:text-2xl font-extrabold text-[#18181B] tracking-tight tabular-nums">
+                <span className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="block text-xl sm:text-2xl font-extrabold text-[#18181B] tracking-tight tabular-nums">
                     <span>
                       {group.earnedCredits} / {group.requiredCredits}
                     </span>
                     <span className="text-xs font-medium text-[#52525B] ml-1.5">หน่วยกิต</span>
-                  </div>
+                  </span>
 
                   {group.inProgressCredits > 0 && (
                     <span className="text-xs font-semibold text-[#B45309] bg-[#FFFBEB] px-2.5 py-0.5 rounded-full border border-[#FDE68A] shrink-0 inline-flex items-center gap-1 tabular-nums">
@@ -159,10 +164,10 @@ export const CategoryGridView: React.FC<CategoryGridViewProps> = ({
                       กำลังเรียน {group.inProgressCredits} นก.
                     </span>
                   )}
-                </div>
+                </span>
 
                 {/* Group Progress Bar */}
-                <div
+                <span
                   role="progressbar"
                   aria-valuenow={group.earnedPercentage}
                   aria-valuemin={0}
@@ -170,28 +175,28 @@ export const CategoryGridView: React.FC<CategoryGridViewProps> = ({
                   aria-label={`ความคืบหน้า ${group.groupTH}`}
                   className="w-full bg-[#EAE6E1] rounded-full h-2 overflow-hidden flex"
                 >
-                  <div
-                    className={`h-full transition-all duration-300 ${
+                  <span
+                    className={`block h-full transition-all duration-300 ${
                       group.isMet ? 'bg-[#059669]' : 'bg-[#DC2626]'
                     }`}
                     style={{ width: `${group.earnedPercentage}%` }}
                   />
                   {group.inProgressPercentage > 0 && (
-                    <div
-                      className="h-full bg-[#D97706] transition-all duration-300"
+                    <span
+                      className="block h-full bg-[#D97706] transition-all duration-300"
                       style={{ width: `${group.inProgressPercentage}%` }}
                     />
                   )}
-                </div>
-              </div>
+                </span>
+              </span>
 
               {/* Footer Meta */}
-              <div className="pt-2.5 border-t border-[#EAE6E1] flex items-center justify-between gap-2 text-xs text-[#52525B] w-full tabular-nums">
+              <span className="pt-2.5 border-t border-[#EAE6E1] flex items-center justify-between gap-2 text-xs text-[#52525B] w-full tabular-nums">
                 <span>
                   {group.metCategoryCount}/{group.categoryCount} กลุ่มวิชาผ่านเกณฑ์
                 </span>
                 <span className="font-semibold text-[#18181B]">{group.earnedPercentage}%</span>
-              </div>
+              </span>
             </button>
           );
         })}
@@ -222,7 +227,11 @@ export const CategoryGridView: React.FC<CategoryGridViewProps> = ({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {visibleCategories.map((category) => (
-            <CategoryCardView key={category.id} category={category} />
+            <CategoryCardView
+              key={category.id}
+              category={category}
+              curriculumId={curriculumId}
+            />
           ))}
         </div>
       </div>

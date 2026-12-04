@@ -1,11 +1,12 @@
 import type React from 'react';
 import { useId, useState } from 'react';
 import { CheckCircle2, Clock, BookOpen, ChevronDown, ChevronUp } from 'lucide-react';
-import type { CategoryProgress } from '../models/types';
+import type { CategoryProgress, CurriculumId } from '../models/types';
 import { isElectiveOverflowCourse } from './curriculumHierarchy';
 
 export interface CategoryCardViewProps {
   category: CategoryProgress;
+  curriculumId?: CurriculumId;
 }
 
 const cardContainerClasses =
@@ -33,7 +34,10 @@ const getGroupBadgeClass = (group?: string): string => {
   return 'bg-[#FAF9F7] text-[#52525B] border-[#EAE6E1]';
 };
 
-export const CategoryCardView: React.FC<CategoryCardViewProps> = ({ category }) => {
+export const CategoryCardView: React.FC<CategoryCardViewProps> = ({
+  category,
+  curriculumId,
+}) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const courseListId = useId();
 
@@ -206,7 +210,8 @@ export const CategoryCardView: React.FC<CategoryCardViewProps> = ({ category }) 
                   const count = (seenRowKeys.get(baseKey) ?? 0) + 1;
                   seenRowKeys.set(baseKey, count);
                   const rowKey = count === 1 ? baseKey : `${baseKey}-${count}`;
-                  const isOverflow = isElectiveOverflowCourse(id, course.code);
+                  const isOverflow = isElectiveOverflowCourse(id, course.code, curriculumId);
+                  const trimmedGrade = course.grade.trim();
 
                   return (
                     <li
@@ -243,11 +248,11 @@ export const CategoryCardView: React.FC<CategoryCardViewProps> = ({ category }) 
                       <div className="flex items-center gap-2 shrink-0">
                         {course.isCompleted ? (
                           <span className="font-bold text-[#047857] text-xs px-2 py-0.5 rounded-md bg-[#ECFDF5] border border-[#A7F3D0] tabular-nums">
-                            {course.grade || 'ผ่าน'}
+                            {trimmedGrade || 'ผ่าน'}
                           </span>
                         ) : (
                           <span className="font-semibold text-[#B45309] text-[11px] px-2 py-0.5 rounded-md bg-[#FFFBEB] border border-[#FDE68A]">
-                            {course.grade ? `กำลังเรียน (${course.grade})` : 'กำลังเรียน'}
+                            {trimmedGrade ? `กำลังเรียน (${trimmedGrade})` : 'กำลังเรียน'}
                           </span>
                         )}
                         <span className="text-[11px] text-[#52525B] font-medium tabular-nums">

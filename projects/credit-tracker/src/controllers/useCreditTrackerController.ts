@@ -153,12 +153,13 @@ export function useCreditTrackerController(): CreditTrackerController {
 
   const handlePathChange = useCallback(
     (newPath: AlternativePath) => {
-      setCurrentPath(newPath);
+      const validPath = resolveValidPathForCurriculum(currentCurriculum, newPath);
+      setCurrentPath(validPath);
       if (rawStudentData) {
         const result = auditGraduation(
           rawStudentData.studentInfo,
           rawStudentData.courses,
-          newPath,
+          validPath,
           rawStudentData.cumulativeGPA,
           currentCurriculum
         );
@@ -166,7 +167,7 @@ export function useCreditTrackerController(): CreditTrackerController {
         saveAuditState({
           studentInfo: rawStudentData.studentInfo,
           courses: rawStudentData.courses,
-          path: newPath,
+          path: validPath,
           curriculumId: currentCurriculum,
           cumulativeGPA: rawStudentData.cumulativeGPA,
         });

@@ -136,6 +136,7 @@ export const PathSelectorView: React.FC<PathSelectorViewProps> = ({
               type="button"
               role="radio"
               aria-checked={isSelected}
+              tabIndex={isSelected ? 0 : -1}
               onClick={() => onSelectPath(pathKey)}
               onKeyDown={(event) => handleRadioKeyDown(event, index)}
               className={[

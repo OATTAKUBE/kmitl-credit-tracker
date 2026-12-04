@@ -229,4 +229,51 @@ describe('CategoryCardView Component', () => {
     expect(screen.getByText('05406901')).toBeDefined();
     expect(screen.getAllByText('โอนส่วนเกิน')).toHaveLength(3);
   });
+
+  it('scopes Elective Overflow detection to active curriculumId and trims whitespace-only grades', () => {
+    const csFreeElective: CategoryProgress = {
+      id: 'free_elective',
+      nameTH: 'หมวดวิชาเลือกเสรี',
+      shortNameTH: 'วิชาเลือกเสรี',
+      groupTH: 'หมวดวิชาเลือกเสรี',
+      nameEN: 'Free Electives',
+      requiredCredits: 6,
+      earnedCredits: 6,
+      inProgressCredits: 3,
+      courses: [
+        {
+          code: '05506907',
+          title: 'CS OVERFLOW ELECTIVE',
+          credits: 3,
+          grade: '   ',
+          isCompleted: true,
+          semester: '1/2566',
+        },
+        {
+          code: '05406901',
+          title: 'DIRECT STAT COURSE TAKEN AS CS FREE ELECTIVE',
+          credits: 3,
+          grade: 'B',
+          isCompleted: true,
+          semester: '2/2566',
+        },
+        {
+          code: '90642106',
+          title: 'GE OVERFLOW',
+          credits: 3,
+          grade: '   ',
+          isCompleted: false,
+          semester: '2/2567',
+        },
+      ],
+      isMet: true,
+    };
+
+    render(<CategoryCardView category={csFreeElective} curriculumId="cs_2564" />);
+    fireEvent.click(screen.getByRole('button', { name: /ดูรายวิชาที่นับแล้ว/ }));
+
+    expect(screen.getAllByText('โอนส่วนเกิน')).toHaveLength(2);
+    expect(screen.getByText('ผ่าน')).toBeDefined();
+    expect(screen.getByText('กำลังเรียน')).toBeDefined();
+  });
 });

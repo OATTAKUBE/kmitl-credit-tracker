@@ -1,4 +1,4 @@
-import type { CategoryId, CategoryProgress } from '../models/types';
+import type { CategoryId, CategoryProgress, CurriculumId } from '../models/types';
 
 export type MajorGroupId = 'general_education' | 'major_courses' | 'free_elective';
 export type MajorGroupFilter = 'all' | MajorGroupId;
@@ -84,6 +84,8 @@ const MAJOR_GROUP_METADATA: Readonly<Record<MajorGroupId, MajorGroupMeta>> = {
 };
 
 const ELECTIVE_OVERFLOW_CODE_PATTERN = /^(9064\d{4}|05506\d{3}|05406\d{3})$/;
+const CS_ELECTIVE_OVERFLOW_CODE_PATTERN = /^(9064\d{4}|05506\d{3})$/;
+const STAT_ELECTIVE_OVERFLOW_CODE_PATTERN = /^(9064\d{4}|05406\d{3})$/;
 
 export function resolveCategoryGroupTH(
   category: Pick<CategoryProgress, 'id' | 'groupTH'>
@@ -228,6 +230,26 @@ export function filterCategoriesByGroup(
   }
 }
 
-export function isElectiveOverflowCourse(categoryId: CategoryId, courseCode: string): boolean {
-  return categoryId === 'free_elective' && ELECTIVE_OVERFLOW_CODE_PATTERN.test(courseCode.trim());
+export function isElectiveOverflowCourse(
+  categoryId: CategoryId,
+  courseCode: string,
+  curriculumId?: CurriculumId
+): boolean {
+  if (categoryId !== 'free_elective') {
+    return false;
+  }
+
+  const trimmedCode = courseCode.trim();
+  switch (curriculumId) {
+    case 'cs_2564':
+      return CS_ELECTIVE_OVERFLOW_CODE_PATTERN.test(trimmedCode);
+    case 'stat_2564':
+      return STAT_ELECTIVE_OVERFLOW_CODE_PATTERN.test(trimmedCode);
+    case undefined:
+      return ELECTIVE_OVERFLOW_CODE_PATTERN.test(trimmedCode);
+    default: {
+      const exhaustiveCheck: never = curriculumId;
+      return exhaustiveCheck;
+    }
+  }
 }

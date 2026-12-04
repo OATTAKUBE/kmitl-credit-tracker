@@ -1,4 +1,5 @@
 import type React from 'react';
+import { useMemo, useState } from 'react';
 import {
   GraduationCap,
   RotateCcw,
@@ -12,11 +13,11 @@ import type { CurriculumId } from './models/types';
 import {
   UploadView,
   StudentSummaryView,
-  PathSelectorView,
   CategoryGridView,
   MissingCoursesView,
   InProgressView,
-  GraduationBannerView,
+  AuditWorkspaceTabsView,
+  type AuditTabId,
 } from './views';
 
 const shellWrapperClasses =
@@ -60,8 +61,43 @@ export const App: React.FC = () => {
     handleReset,
   } = useCreditTrackerController();
 
+  const [activeTab, setActiveTab] = useState<AuditTabId>('categories');
+
   const curriculumDef = getCurriculum(currentCurriculum);
   const activeCurriculum = curriculumDef.metadata;
+
+  const categoryLabels = useMemo(
+    () =>
+      Object.fromEntries(
+        Object.entries(curriculumDef.requirements).map(([k, v]) => [
+          k,
+          v.shortNameTH || v.nameTH,
+        ])
+      ),
+    [curriculumDef]
+  );
+
+  const inProgressCourseCodes = useMemo(() => {
+    const codes = new Set<string>();
+    if (!auditResult) {
+      return codes;
+    }
+    for (const course of auditResult.inProgressCourses) {
+      const normalized = course.code.trim().toUpperCase();
+      if (!normalized) continue;
+      codes.add(normalized);
+      const alias = curriculumDef.codeAliases[normalized];
+      if (alias) {
+        codes.add(alias);
+      }
+    }
+    return codes;
+  }, [auditResult, curriculumDef]);
+
+  const handleResetWorkspace = () => {
+    setActiveTab('categories');
+    handleReset();
+  };
 
   return (
     <div className={shellWrapperClasses}>
@@ -113,7 +149,7 @@ export const App: React.FC = () => {
             {hasLoadedData && (
               <button
                 type="button"
-                onClick={handleReset}
+                onClick={handleResetWorkspace}
                 className={resetButtonClasses}
               >
                 <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
@@ -136,57 +172,46 @@ export const App: React.FC = () => {
             />
           </div>
         ) : (
-          <div className="space-y-8">
-            {/* Graduation Eligibility Status Banner */}
-            <GraduationBannerView
-              isEligible={auditResult.isEligibleToGraduate}
+          <div className="space-y-6 sm:space-y-8">
+            {/* Consolidated Top Summary & Alternative Study Track Switcher */}
+            <StudentSummaryView
+              studentInfo={auditResult.studentInfo}
               totalEarned={auditResult.totalEarned}
               totalRequired={auditResult.totalRequired}
-              missingCount={auditResult.missingMandatory.length}
+              cumulativeGPA={auditResult.cumulativeGPA}
               curriculumName={activeCurriculum.nameTH}
+              isEligible={auditResult.isEligibleToGraduate}
+              missingCount={auditResult.missingMandatory.length}
+              inProgressCount={auditResult.inProgressCourses.length}
+              currentPath={currentPath}
+              curriculumId={currentCurriculum}
+              onSelectPath={handlePathChange}
+              onNavigateTab={setActiveTab}
             />
 
-            {/* Student Profile & Plan Track Selection (Side-by-side) */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-              <div className="lg:col-span-7 flex flex-col">
-                <StudentSummaryView
-                  studentInfo={auditResult.studentInfo}
-                  totalEarned={auditResult.totalEarned}
-                  totalRequired={auditResult.totalRequired}
-                  cumulativeGPA={auditResult.cumulativeGPA}
-                  curriculumName={activeCurriculum.nameTH}
-                />
-              </div>
-              <div className="lg:col-span-5 flex flex-col">
-                <PathSelectorView
-                  currentPath={currentPath}
-                  onSelectPath={handlePathChange}
+            {/* Segmented Three-Tab Audit Workspace */}
+            <AuditWorkspaceTabsView
+              activeTab={activeTab}
+              onTabChange={setActiveTab}
+              missingCount={auditResult.missingMandatory.length}
+              inProgressCount={auditResult.inProgressCourses.length}
+              categoriesPanel={
+                <CategoryGridView
+                  categories={auditResult.categories}
+                  orderedCategoryIds={auditResult.orderedCategoryIds}
                   curriculumId={currentCurriculum}
                 />
-              </div>
-            </div>
-
-            {/* Full-width Category Progress Grid (Adapts to Active Curriculum Categories) */}
-            <CategoryGridView
-              categories={auditResult.categories}
-              orderedCategoryIds={auditResult.orderedCategoryIds}
+              }
+              missingPanel={
+                <MissingCoursesView
+                  missing={auditResult.missingMandatory}
+                  curriculumName={activeCurriculum.nameTH}
+                  categoryLabels={categoryLabels}
+                  inProgressCourseCodes={inProgressCourseCodes}
+                />
+              }
+              inProgressPanel={<InProgressView courses={auditResult.inProgressCourses} />}
             />
-
-            {/* Missing and In-Progress Courses */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-              <MissingCoursesView
-                missing={auditResult.missingMandatory}
-                curriculumName={activeCurriculum.nameTH}
-                categoryLabels={Object.fromEntries(
-                  Object.entries(curriculumDef.requirements).map(([k, v]) => [
-                    k,
-                    v.shortNameTH || v.nameTH,
-                  ])
-                )}
-                inProgressCourseCodes={new Set(auditResult.inProgressCourses.map((c) => c.code))}
-              />
-              <InProgressView courses={auditResult.inProgressCourses} />
-            </div>
           </div>
         )}
       </main>

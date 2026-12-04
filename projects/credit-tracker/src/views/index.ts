@@ -6,3 +6,4 @@ export * from './CategoryGridView';
 export * from './MissingCoursesView';
 export * from './InProgressView';
 export * from './GraduationBannerView';
+export * from './AuditWorkspaceTabsView';

@@ -8,6 +8,8 @@ import {
   MissingCoursesView,
   InProgressView,
   GraduationBannerView,
+  AuditWorkspaceTabsView,
+  type AuditTabId,
 } from './index';
 import { CategoryProgress, CurriculumCourse, CourseEntry, StudentInfo } from '../models/types';
 
@@ -341,5 +343,111 @@ describe('CategoryGridView Component', () => {
     expect(screen.getByText('หมวดวิชาศึกษาทั่วไป - กลุ่มวิชาพื้นฐาน')).toBeDefined();
     expect(screen.getByText('หมวดวิชาเฉพาะ - วิชาบังคับทางวิทยาการคอมพิวเตอร์')).toBeDefined();
     expect(screen.getByText('หมวดวิชาเลือกเสรี')).toBeDefined();
+  });
+});
+
+describe('AuditWorkspaceTabsView Component', () => {
+  it('renders 3 ARIA tabs defaulting to categories, mounts only active panel, and shows live badges', () => {
+    const handleTabChange = vi.fn();
+    const { container } = render(
+      <AuditWorkspaceTabsView
+        activeTab="categories"
+        onTabChange={handleTabChange}
+        missingCount={8}
+        inProgressCount={5}
+        categoriesPanel={<div>CATEGORIES_PANEL_CONTENT</div>}
+        missingPanel={<div>MISSING_PANEL_CONTENT</div>}
+        inProgressPanel={<div>IN_PROGRESS_PANEL_CONTENT</div>}
+      />
+    );
+
+    const tablist = screen.getByRole('tablist', {
+      name: 'มุมมองรายละเอียดผลการตรวจสอบหน่วยกิต',
+    });
+    expect(tablist).toBeDefined();
+
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs).toHaveLength(3);
+
+    expect(tabs[0].textContent).toContain('โครงสร้างหมวดวิชา');
+    expect(tabs[0].getAttribute('aria-selected')).toBe('true');
+    expect(tabs[0].getAttribute('tabindex')).toBe('0');
+
+    expect(tabs[1].textContent).toContain('วิชาบังคับที่ยังขาด');
+    expect(tabs[1].textContent).toContain('8');
+    expect(tabs[1].getAttribute('aria-selected')).toBe('false');
+    expect(tabs[1].getAttribute('tabindex')).toBe('-1');
+
+    expect(tabs[2].textContent).toContain('กำลังเรียนเทอมนี้');
+    expect(tabs[2].textContent).toContain('5');
+    expect(tabs[2].getAttribute('aria-selected')).toBe('false');
+    expect(tabs[2].getAttribute('tabindex')).toBe('-1');
+
+    const activePanel = screen.getByRole('tabpanel');
+    expect(activePanel.getAttribute('id')).toBe(tabs[0].getAttribute('aria-controls'));
+    expect(activePanel.getAttribute('aria-labelledby')).toBe(tabs[0].getAttribute('id'));
+    expect(screen.getByText('CATEGORIES_PANEL_CONTENT')).toBeDefined();
+    expect(screen.queryByText('MISSING_PANEL_CONTENT')).toBeNull();
+    expect(screen.queryByText('IN_PROGRESS_PANEL_CONTENT')).toBeNull();
+
+    fireEvent.click(tabs[1]);
+    expect(handleTabChange).toHaveBeenCalledWith('missing');
+    fireEvent.click(tabs[2]);
+    expect(handleTabChange).toHaveBeenCalledWith('in_progress');
+
+    expect(container.innerHTML).not.toMatch(/slate-900|slate-950|indigo-|orange-/);
+  });
+
+  it('supports WAI-ARIA ArrowRight, ArrowLeft, Home, and End keyboard navigation with focus transfer', () => {
+    const selectedTabs: AuditTabId[] = [];
+    const { rerender } = render(
+      <AuditWorkspaceTabsView
+        activeTab="categories"
+        onTabChange={(tab) => selectedTabs.push(tab)}
+        missingCount={0}
+        inProgressCount={0}
+        categoriesPanel={<div>CATEGORIES_PANEL_CONTENT</div>}
+        missingPanel={<div>MISSING_PANEL_CONTENT</div>}
+        inProgressPanel={<div>IN_PROGRESS_PANEL_CONTENT</div>}
+      />
+    );
+
+    const tabs = screen.getAllByRole('tab');
+    tabs[0].focus();
+
+    fireEvent.keyDown(tabs[0], { key: 'ArrowRight' });
+    expect(selectedTabs[selectedTabs.length - 1]).toBe('missing');
+    expect(document.activeElement).toBe(tabs[1]);
+
+    rerender(
+      <AuditWorkspaceTabsView
+        activeTab="missing"
+        onTabChange={(tab) => selectedTabs.push(tab)}
+        missingCount={0}
+        inProgressCount={0}
+        categoriesPanel={<div>CATEGORIES_PANEL_CONTENT</div>}
+        missingPanel={<div>MISSING_PANEL_CONTENT</div>}
+        inProgressPanel={<div>IN_PROGRESS_PANEL_CONTENT</div>}
+      />
+    );
+
+    expect(screen.getByText('MISSING_PANEL_CONTENT')).toBeDefined();
+    expect(screen.queryByText('CATEGORIES_PANEL_CONTENT')).toBeNull();
+
+    fireEvent.keyDown(tabs[1], { key: 'End' });
+    expect(selectedTabs[selectedTabs.length - 1]).toBe('in_progress');
+    expect(document.activeElement).toBe(tabs[2]);
+
+    fireEvent.keyDown(tabs[2], { key: 'ArrowRight' });
+    expect(selectedTabs[selectedTabs.length - 1]).toBe('categories');
+    expect(document.activeElement).toBe(tabs[0]);
+
+    fireEvent.keyDown(tabs[0], { key: 'ArrowLeft' });
+    expect(selectedTabs[selectedTabs.length - 1]).toBe('in_progress');
+    expect(document.activeElement).toBe(tabs[2]);
+
+    fireEvent.keyDown(tabs[2], { key: 'Home' });
+    expect(selectedTabs[selectedTabs.length - 1]).toBe('categories');
+    expect(document.activeElement).toBe(tabs[0]);
   });
 });

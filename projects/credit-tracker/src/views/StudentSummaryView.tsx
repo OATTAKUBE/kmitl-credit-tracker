@@ -75,9 +75,9 @@ export const StudentSummaryView: React.FC<StudentSummaryViewProps> = ({
         {/* Left Section: Student Details & Metrics */}
         <div className="space-y-4 flex-1 w-full min-w-0 text-center lg:text-left">
           <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]">
+            <div className="inline-flex max-w-full min-w-0 items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]">
               <GraduationCap className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span className="break-words">
+              <span className="min-w-0 break-words">
                 {curriculumName || 'หลักสูตรวิทยาศาสตรบัณฑิต วท.บ.'}
               </span>
             </div>
@@ -106,9 +106,9 @@ export const StudentSummaryView: React.FC<StudentSummaryViewProps> = ({
           </div>
 
           <div className="min-w-0">
-            <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-[#18181B] tracking-tight flex items-center justify-center lg:justify-start gap-2.5 break-words">
+            <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-[#18181B] tracking-tight flex items-center justify-center lg:justify-start gap-2.5 min-w-0 break-words">
               <User className="w-6 h-6 text-[#DC2626] shrink-0 hidden sm:inline" aria-hidden="true" />
-              <span className="break-words">{studentInfo.name || 'ไม่ระบุชื่อนักศึกษา'}</span>
+              <span className="min-w-0 break-words">{studentInfo.name || 'ไม่ระบุชื่อนักศึกษา'}</span>
             </h2>
             <div className="mt-1.5 flex flex-wrap items-center justify-center lg:justify-start gap-x-3 gap-y-1.5 text-sm text-[#52525B]">
               <span className="font-mono tabular-nums text-xs font-medium text-[#18181B] bg-[#FAF9F7] px-2.5 py-0.5 rounded-lg border border-[#EAE6E1]">
