@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { useCreditTrackerController } from './useCreditTrackerController';
-import { saveAuditState } from '../models/storage';
+import { saveAuditState, loadAuditState } from '../models/storage';
 import * as pdfExtractorModule from './pdfExtractor';
 
 vi.mock('./pdfExtractor', () => ({
@@ -198,5 +198,114 @@ Cumulative GPA: 4.00
     expect(result.current.error).toBe('เกิดข้อผิดพลาดในการประมวลผลไฟล์ กรุณาลองใหม่อีกครั้ง');
     expect(result.current.isProcessing).toBe(false);
     expect(result.current.hasLoadedData).toBe(false);
+  });
+
+  it('resets overseas_training to special_problem when switching from stat_2564 to cs_2564', () => {
+    saveAuditState({
+      studentInfo: {
+        name: 'นางสาวสถิติ ดีเด่น',
+        studentId: '65050888',
+        degree: 'Bachelor of Science',
+        program: 'Applied Statistics and Data Analytics',
+      },
+      courses: [
+        {
+          code: '05406169',
+          title: 'OVERSEAS PRACTICAL TRAINING 1',
+          credits: 3,
+          grade: 'S',
+          semester: '1st Semester, Year, 2024-2025',
+          isCompleted: true,
+        },
+      ],
+      path: 'overseas_training',
+      curriculumId: 'stat_2564',
+      cumulativeGPA: 3.5,
+    });
+
+    const { result } = renderHook(() => useCreditTrackerController());
+
+    expect(result.current.currentCurriculum).toBe('stat_2564');
+    expect(result.current.currentPath).toBe('overseas_training');
+    expect(result.current.auditResult?.currentPath).toBe('overseas_training');
+
+    act(() => {
+      result.current.handleCurriculumChange('cs_2564');
+    });
+
+    expect(result.current.currentCurriculum).toBe('cs_2564');
+    expect(result.current.currentPath).toBe('special_problem');
+    expect(result.current.auditResult?.curriculumId).toBe('cs_2564');
+    expect(result.current.auditResult?.currentPath).toBe('special_problem');
+    expect(loadAuditState()?.curriculumId).toBe('cs_2564');
+    expect(loadAuditState()?.path).toBe('special_problem');
+  });
+
+  it('preserves valid coop path when switching from stat_2564 to cs_2564', () => {
+    saveAuditState({
+      studentInfo: {
+        name: 'นางสาวสถิติ สหกิจ',
+        studentId: '65050889',
+        degree: 'Bachelor of Science',
+        program: 'Applied Statistics and Data Analytics',
+      },
+      courses: [
+        {
+          code: '05406168',
+          title: 'COOPERATIVE EDUCATION',
+          credits: 6,
+          grade: 'S',
+          semester: '1st Semester, Year, 2024-2025',
+          isCompleted: true,
+        },
+      ],
+      path: 'coop',
+      curriculumId: 'stat_2564',
+      cumulativeGPA: 3.4,
+    });
+
+    const { result } = renderHook(() => useCreditTrackerController());
+
+    expect(result.current.currentCurriculum).toBe('stat_2564');
+    expect(result.current.currentPath).toBe('coop');
+
+    act(() => {
+      result.current.handleCurriculumChange('cs_2564');
+    });
+
+    expect(result.current.currentCurriculum).toBe('cs_2564');
+    expect(result.current.currentPath).toBe('coop');
+    expect(result.current.auditResult?.currentPath).toBe('coop');
+    expect(loadAuditState()?.path).toBe('coop');
+  });
+
+  it('normalizes stale cached cs_2564 + overseas_training state on mount', () => {
+    saveAuditState({
+      studentInfo: {
+        name: 'นายคอม วิทยา',
+        studentId: '65050777',
+        degree: 'Bachelor of Science',
+        program: 'Computer Science',
+      },
+      courses: [
+        {
+          code: '05506003',
+          title: 'PROGRAMMING FUNDAMENTALS',
+          credits: 3,
+          grade: 'A',
+          semester: '1st Semester, Year, 2024-2025',
+          isCompleted: true,
+        },
+      ],
+      path: 'overseas_training',
+      curriculumId: 'cs_2564',
+      cumulativeGPA: 3.8,
+    });
+
+    const { result } = renderHook(() => useCreditTrackerController());
+
+    expect(result.current.currentCurriculum).toBe('cs_2564');
+    expect(result.current.currentPath).toBe('special_problem');
+    expect(result.current.auditResult?.currentPath).toBe('special_problem');
   });
 });

@@ -10,7 +10,11 @@ import { auditGraduation } from '../models/calculator';
 import { parseTranscriptText } from '../models/parser';
 import { saveAuditState, loadAuditState, clearAuditState } from '../models/storage';
 import { extractTextFromPdf } from './pdfExtractor';
-import { detectCurriculum, DEFAULT_CURRICULUM_ID } from '../models/curriculums/registry';
+import {
+  detectCurriculum,
+  getCurriculum,
+  DEFAULT_CURRICULUM_ID,
+} from '../models/curriculums/registry';
 
 interface RawStudentData {
   studentInfo: StudentInfo;
@@ -29,6 +33,17 @@ export interface CreditTrackerController {
   handlePathChange: (path: AlternativePath) => void;
   handleCurriculumChange: (curriculumId: CurriculumId) => void;
   handleReset: () => void;
+}
+
+function resolveValidPathForCurriculum(
+  curriculumId: CurriculumId,
+  path: AlternativePath
+): AlternativePath {
+  const curriculum = getCurriculum(curriculumId);
+  if (curriculum.alternativePaths[path]) {
+    return path;
+  }
+  return 'special_problem';
 }
 
 /**
@@ -50,7 +65,8 @@ export function useCreditTrackerController(): CreditTrackerController {
       const cached = loadAuditState();
       if (cached) {
         const curriculumId = cached.curriculumId || DEFAULT_CURRICULUM_ID;
-        setCurrentPath(cached.path);
+        const restoredPath = resolveValidPathForCurriculum(curriculumId, cached.path);
+        setCurrentPath(restoredPath);
         setCurrentCurriculum(curriculumId);
         setRawStudentData({
           studentInfo: cached.studentInfo,
@@ -60,7 +76,7 @@ export function useCreditTrackerController(): CreditTrackerController {
         const result = auditGraduation(
           cached.studentInfo,
           cached.courses,
-          cached.path,
+          restoredPath,
           cached.cumulativeGPA,
           curriculumId
         );
@@ -161,12 +177,14 @@ export function useCreditTrackerController(): CreditTrackerController {
 
   const handleCurriculumChange = useCallback(
     (newCurriculum: CurriculumId) => {
+      const nextPath = resolveValidPathForCurriculum(newCurriculum, currentPath);
       setCurrentCurriculum(newCurriculum);
+      setCurrentPath(nextPath);
       if (rawStudentData) {
         const result = auditGraduation(
           rawStudentData.studentInfo,
           rawStudentData.courses,
-          currentPath,
+          nextPath,
           rawStudentData.cumulativeGPA,
           newCurriculum
         );
@@ -174,7 +192,7 @@ export function useCreditTrackerController(): CreditTrackerController {
         saveAuditState({
           studentInfo: rawStudentData.studentInfo,
           courses: rawStudentData.courses,
-          path: currentPath,
+          path: nextPath,
           curriculumId: newCurriculum,
           cumulativeGPA: rawStudentData.cumulativeGPA,
         });
