@@ -90,5 +90,30 @@ describe('App Component', () => {
 
     expect(screen.queryByText('Mr. Sample Student')).toBeNull();
     expect(screen.getByText('ลากไฟล์ใบทรานสคริปต์ (PDF) มาวางที่นี่')).toBeDefined();
+    expect(screen.queryByRole('button', { name: /รีเซ็ต/ })).toBeNull();
+  });
+
+  it('hides reset button when no data is loaded and switches curriculum in header dropdown', () => {
+    render(<App />);
+
+    expect(screen.queryByRole('button', { name: /รีเซ็ต/ })).toBeNull();
+
+    const select = screen.getByLabelText('เลือกหลักสูตรการศึกษา') as HTMLSelectElement;
+    expect(select.value).toBe('cs_2564');
+    expect(screen.getByText('CS 2564')).toBeDefined();
+    expect(screen.getByText('KMITL Science Multi-Curriculum Model (CS 2564)')).toBeDefined();
+
+    fireEvent.change(select, { target: { value: 'stat_2564' } });
+
+    expect(select.value).toBe('stat_2564');
+    expect(screen.getByText('STAT 2564')).toBeDefined();
+    expect(
+      screen.getByText(/ระบบตรวจสอบหน่วยกิตตาม วท\.บ\. สถิติประยุกต์และการวิเคราะห์ข้อมูล/)
+    ).toBeDefined();
+    expect(screen.getByText('KMITL Science Multi-Curriculum Model (STAT 2564)')).toBeDefined();
+
+    fireEvent.change(select, { target: { value: 'cs_2564' } });
+    expect(screen.getByText('CS 2564')).toBeDefined();
+    expect(screen.getByText('KMITL Science Multi-Curriculum Model (CS 2564)')).toBeDefined();
   });
 });

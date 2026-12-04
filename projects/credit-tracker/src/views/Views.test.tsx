@@ -49,6 +49,82 @@ describe('UploadView Component', () => {
     );
 
     expect(screen.getByText(/กำลังประมวลผลไฟล์ใบทรานสคริปต์/)).toBeDefined();
+    const dropzone = screen.getByRole('button', {
+      name: /คลิกหรือลากไฟล์ใบทรานสคริปต์ PDF/,
+    });
+    expect(dropzone.getAttribute('aria-busy')).toBe('true');
+    expect(dropzone.getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('should expose role="alert" when error prop is provided and hide demo button', () => {
+    render(
+      <UploadView
+        onFileUpload={vi.fn()}
+        isProcessing={false}
+        error="กรุณาอัปโหลดไฟล์ PDF เท่านั้น"
+      />
+    );
+
+    const alert = screen.getByRole('alert');
+    expect(alert.textContent).toContain('เกิดข้อผิดพลาดในการอ่านไฟล์');
+    expect(alert.textContent).toContain('กรุณาอัปโหลดไฟล์ PDF เท่านั้น');
+    expect(screen.queryByText(/ลองใช้ข้อมูลตัวอย่าง/)).toBeNull();
+    expect(screen.getByRole('heading', { level: 2 })).toBeDefined();
+  });
+
+  it('should trigger file input click when pressing Enter or Space on dropzone', () => {
+    const clickSpy = vi
+      .spyOn(HTMLInputElement.prototype, 'click')
+      .mockImplementation(() => {});
+
+    try {
+      render(
+        <UploadView
+          onFileUpload={vi.fn()}
+          isProcessing={false}
+          error={null}
+        />
+      );
+
+      const dropzone = screen.getByRole('button', {
+        name: /คลิกหรือลากไฟล์ใบทรานสคริปต์ PDF/,
+      });
+
+      fireEvent.keyDown(dropzone, { key: 'Enter' });
+      fireEvent.keyDown(dropzone, { key: ' ' });
+      expect(clickSpy).toHaveBeenCalledTimes(2);
+    } finally {
+      clickSpy.mockRestore();
+    }
+  });
+
+  it('should delegate dropped files (PDF and non-PDF) to onFileUpload', () => {
+    const handleUpload = vi.fn();
+    render(
+      <UploadView
+        onFileUpload={handleUpload}
+        isProcessing={false}
+        error={null}
+      />
+    );
+
+    const dropzone = screen.getByRole('button', {
+      name: /คลิกหรือลากไฟล์ใบทรานสคริปต์ PDF/,
+    });
+
+    const pdfFile = new File(['%PDF-1.4'], 'transcript.pdf', {
+      type: 'application/pdf',
+    });
+    fireEvent.dragOver(dropzone);
+    fireEvent.drop(dropzone, { dataTransfer: { files: [pdfFile] } });
+    expect(handleUpload).toHaveBeenCalledWith(pdfFile);
+
+    const textFile = new File(['invalid'], 'notes.txt', {
+      type: 'text/plain',
+    });
+    fireEvent.drop(dropzone, { dataTransfer: { files: [textFile] } });
+    expect(handleUpload).toHaveBeenCalledWith(textFile);
+    expect(handleUpload).toHaveBeenCalledTimes(2);
   });
 });
 

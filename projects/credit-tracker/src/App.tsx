@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import {
   GraduationCap,
   RotateCcw,
@@ -19,6 +19,33 @@ import {
   GraduationBannerView,
 } from './views';
 
+const shellWrapperClasses =
+  'min-h-screen bg-[#FAF9F7] text-[#18181B] flex flex-col antialiased selection:bg-[#FEF2F2] selection:text-[#B91C1C]';
+
+const headerBarClasses =
+  'sticky top-0 z-40 w-full border-b border-[#EAE6E1] bg-white/90 backdrop-blur-md';
+
+const headerInnerClasses =
+  'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-2.5 sm:py-0 sm:h-16 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-4';
+
+const brandMarkClasses =
+  'w-10 h-10 rounded-xl bg-[#DC2626] text-white shadow-sm flex items-center justify-center shrink-0';
+
+const curriculumBadgeClasses =
+  'text-[11px] font-semibold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA] tabular-nums';
+
+const selectContainerClasses =
+  'flex items-center gap-2 bg-[#FFFFFF] border border-[#EAE6E1] px-3 py-1.5 rounded-xl shadow-xs min-w-0 flex-1 sm:flex-initial focus-within:ring-2 focus-within:ring-[#DC2626]/20 focus-within:border-[#DC2626] transition-colors';
+
+const selectControlClasses =
+  'w-full min-w-0 truncate bg-transparent text-xs font-medium text-[#18181B] tabular-nums cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] rounded pr-1';
+
+const resetButtonClasses =
+  'inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-[#18181B] hover:text-[#B91C1C] bg-[#FFFFFF] hover:bg-[#FEF2F2] border border-[#EAE6E1] hover:border-[#FECACA] rounded-xl transition-colors cursor-pointer shadow-xs focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:outline-none shrink-0';
+
+const footerClasses =
+  'border-t border-[#EAE6E1] bg-[#FFFFFF] py-6 text-xs text-[#52525B]';
+
 export const App: React.FC = () => {
   const {
     auditResult,
@@ -37,38 +64,36 @@ export const App: React.FC = () => {
   const activeCurriculum = curriculumDef.metadata;
 
   return (
-    <div className="min-h-screen bg-[#0b0f19] text-slate-100 flex flex-col antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+    <div className={shellWrapperClasses}>
       {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-40 w-full border-b border-slate-800/80 bg-[#0b0f19]/80 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <header className={headerBarClasses}>
+        <div className={headerInnerClasses}>
           {/* Logo & Branding */}
-          <div className="flex items-center gap-3 shrink-0">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-indigo-400 p-0.5 shadow-lg shadow-indigo-500/20 flex items-center justify-center">
-              <div className="w-full h-full bg-[#0b0f19] rounded-[10px] flex items-center justify-center">
-                <GraduationCap className="w-5 h-5 text-indigo-400" />
-              </div>
+          <div className="flex items-center gap-3 min-w-0">
+            <div className={brandMarkClasses}>
+              <GraduationCap className="w-5 h-5" aria-hidden="true" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-100">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h1 className="text-base sm:text-lg font-bold tracking-tight text-[#18181B]">
                   KMITL Credit Tracker
                 </h1>
-                <span className="text-[10px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+                <span className={curriculumBadgeClasses}>
                   {activeCurriculum.badgeLabel}
                 </span>
               </div>
-              <p className="text-xs text-slate-400 hidden sm:block">
+              <p className="text-xs text-[#52525B] hidden sm:block truncate">
                 ระบบตรวจสอบหน่วยกิตตาม {activeCurriculum.nameTH}
               </p>
             </div>
           </div>
 
           {/* Header Actions: Curriculum Selector & Reset Button */}
-          <div className="flex items-center gap-3">
+          <div className="w-full sm:w-auto flex items-center justify-between sm:justify-end gap-2 sm:gap-3 min-w-0">
             {/* Curriculum Selector Dropdown */}
-            <div className="flex items-center gap-2 bg-slate-900/90 border border-slate-800/90 px-3 py-1.5 rounded-xl">
-              <BookCheck className="w-4 h-4 text-indigo-400 hidden sm:block" />
-              <label htmlFor="curriculum-select" className="text-xs text-slate-400 sr-only">
+            <div className={selectContainerClasses}>
+              <BookCheck className="w-4 h-4 text-[#DC2626] shrink-0 hidden sm:block" aria-hidden="true" />
+              <label htmlFor="curriculum-select" className="sr-only">
                 เลือกหลักสูตรการศึกษา
               </label>
               <select
@@ -76,10 +101,10 @@ export const App: React.FC = () => {
                 aria-label="เลือกหลักสูตรการศึกษา"
                 value={currentCurriculum}
                 onChange={(e) => handleCurriculumChange(e.target.value as CurriculumId)}
-                className="bg-transparent text-xs font-medium text-slate-200 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-indigo-400 border-none pr-1"
+                className={selectControlClasses}
               >
                 {AVAILABLE_CURRICULUMS.map((curr) => (
-                  <option key={curr.id} value={curr.id} className="bg-slate-900 text-slate-100 py-1">
+                  <option key={curr.id} value={curr.id} className="bg-[#FFFFFF] text-[#18181B] py-1">
                     {curr.nameTH} ({curr.totalRequired} นก.)
                   </option>
                 ))}
@@ -90,9 +115,9 @@ export const App: React.FC = () => {
               <button
                 type="button"
                 onClick={handleReset}
-                className="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/60 rounded-xl transition-colors cursor-pointer shadow-sm focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:outline-none shrink-0"
+                className={resetButtonClasses}
               >
-                <RotateCcw className="w-3.5 h-3.5" />
+                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                 <span className="hidden sm:inline">รีเซ็ต / อัปโหลดใหม่</span>
                 <span className="sm:hidden">รีเซ็ต</span>
               </button>
@@ -104,7 +129,7 @@ export const App: React.FC = () => {
       {/* Main Container */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {!auditResult ? (
-          <div className="max-w-2xl mx-auto my-8">
+          <div className="max-w-2xl mx-auto my-6 sm:my-10">
             <UploadView
               onFileUpload={handleFileUpload}
               isProcessing={isProcessing}
@@ -168,16 +193,16 @@ export const App: React.FC = () => {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-slate-800/80 bg-[#090d16] py-6 text-xs text-slate-500">
+      <footer className={footerClasses}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
-          <div className="flex items-center gap-2 text-slate-400">
-            <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+          <div className="flex items-center gap-2 text-[#52525B]">
+            <ShieldCheck className="w-4 h-4 text-[#059669] shrink-0" aria-hidden="true" />
             <span>
               ข้อมูลทรานสคริปต์ของคุณถูกประมวลผลบนเบราว์เซอร์ภายในเครื่อง 100% ไม่มีการบันทึกหรือส่งข้อมูลไปยังเซิร์ฟเวอร์ภายนอก
             </span>
           </div>
-          <div className="flex items-center gap-1.5 text-slate-500">
-            <Code2 className="w-3.5 h-3.5" />
+          <div className="flex items-center gap-1.5 text-[#71717A] tabular-nums">
+            <Code2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>KMITL Science Multi-Curriculum Model ({activeCurriculum.badgeLabel})</span>
           </div>
         </div>
