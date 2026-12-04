@@ -1,27 +1,44 @@
-import React, { useState } from 'react';
+import type React from 'react';
+import { useId, useState } from 'react';
 import { CheckCircle2, Clock, BookOpen, ChevronDown, ChevronUp } from 'lucide-react';
 import type { CategoryProgress } from '../models/types';
+import { isElectiveOverflowCourse } from './curriculumHierarchy';
 
 export interface CategoryCardViewProps {
   category: CategoryProgress;
 }
 
+const cardContainerClasses =
+  'bg-[#FFFFFF] border border-[#EAE6E1] rounded-2xl p-5 shadow-xs transition-colors hover:border-[#D6D0C8] flex flex-col justify-between min-w-0';
+
+const groupBadgeBaseClasses =
+  'text-[11px] font-medium tracking-wide px-2.5 py-0.5 rounded-full border truncate max-w-[180px]';
+
+const statusBadgeBaseClasses =
+  'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border shrink-0';
+
+const toggleButtonClasses =
+  'w-full mt-2.5 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[#FAF9F7] hover:bg-[#FEF2F2] text-xs font-medium text-[#52525B] hover:text-[#B91C1C] transition-colors border border-[#EAE6E1] hover:border-[#FECACA] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-1';
+
 const getGroupBadgeClass = (group?: string): string => {
   if (group?.includes('ศึกษาทั่วไป')) {
-    return 'text-sky-400 bg-sky-500/10 border-sky-500/25';
+    return 'bg-[#FAF9F7] text-[#52525B] border-[#EAE6E1]';
   }
   if (group?.includes('เฉพาะ')) {
-    return 'text-indigo-400 bg-indigo-500/10 border-indigo-500/25';
+    return 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]';
   }
   if (group?.includes('เลือกเสรี')) {
-    return 'text-purple-400 bg-purple-500/10 border-purple-500/25';
+    return 'bg-[#FAF9F7] text-[#18181B] border-[#D6D0C8]';
   }
-  return 'text-slate-400 bg-slate-800 border-slate-700/60';
+  return 'bg-[#FAF9F7] text-[#52525B] border-[#EAE6E1]';
 };
 
 export const CategoryCardView: React.FC<CategoryCardViewProps> = ({ category }) => {
   const [isExpanded, setIsExpanded] = useState(false);
+  const courseListId = useId();
+
   const {
+    id,
     nameTH,
     shortNameTH,
     groupTH,
@@ -34,97 +51,128 @@ export const CategoryCardView: React.FC<CategoryCardViewProps> = ({ category }) 
   } = category;
 
   const displayNameTH = shortNameTH || nameTH;
+  const excessCredits = id === 'free_elective' && earnedCredits > requiredCredits
+    ? earnedCredits - requiredCredits
+    : 0;
 
-  const earnedPercentage = Math.min(
-    100,
-    requiredCredits > 0 ? Math.round((earnedCredits / requiredCredits) * 100) : 0
-  );
+  const earnedPercentage =
+    requiredCredits > 0 ? Math.min(100, Math.max(0, Math.round((earnedCredits / requiredCredits) * 100))) : 0;
 
-  const inProgressPercentage = Math.min(
-    100 - earnedPercentage,
-    requiredCredits > 0 ? Math.round((inProgressCredits / requiredCredits) * 100) : 0
-  );
+  const inProgressPercentage =
+    requiredCredits > 0
+      ? Math.min(100 - earnedPercentage, Math.max(0, Math.round((inProgressCredits / requiredCredits) * 100)))
+      : 0;
+
+  const completedCoursesCount = courses.filter((course) => course.isCompleted).length;
+  const inProgressCoursesCount = courses.length - completedCoursesCount;
+
+  const footerSummaryText = (() => {
+    if (completedCoursesCount > 0 && inProgressCoursesCount > 0) {
+      return `นับหน่วยกิตแล้ว ${completedCoursesCount} วิชา · กำลังเรียน ${inProgressCoursesCount} วิชา`;
+    }
+    if (completedCoursesCount > 0) {
+      return `นับหน่วยกิตแล้ว ${completedCoursesCount} วิชา`;
+    }
+    if (inProgressCoursesCount > 0) {
+      return `กำลังเรียน ${inProgressCoursesCount} วิชา`;
+    }
+    return 'ยังไม่มีวิชาที่นับแล้ว';
+  })();
+
+  const seenRowKeys = new Map<string, number>();
 
   return (
-    <div
-      className="bg-slate-900/90 border border-slate-800/90 rounded-2xl p-5 shadow-lg backdrop-blur-sm transition-all hover:border-slate-700 hover:shadow-indigo-500/5 flex flex-col justify-between"
-      title={nameTH}
-    >
+    <article className={cardContainerClasses} title={nameTH}>
       <div>
         {/* Row 1: Group Pill on Left & Status Badge on Right */}
         <div className="flex items-center justify-between gap-2 mb-2.5">
-          <span
-            className={`text-[11px] font-medium tracking-wide px-2.5 py-0.5 rounded-full border truncate max-w-[170px] ${getGroupBadgeClass(
-              groupTH
-            )}`}
-          >
+          <span className={`${groupBadgeBaseClasses} ${getGroupBadgeClass(groupTH)}`}>
             {groupTH || 'หมวดวิชา'}
           </span>
 
           {isMet ? (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 shrink-0">
-              <CheckCircle2 className="w-3.5 h-3.5" />
+            <span
+              className={`${statusBadgeBaseClasses} bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]`}
+            >
+              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               ผ่านแล้ว
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/30 shrink-0">
-              <Clock className="w-3.5 h-3.5" />
+            <span
+              className={`${statusBadgeBaseClasses} bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]`}
+            >
+              <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               ยังไม่ครบ
             </span>
           )}
         </div>
 
         {/* Row 2: Full-Width Title and English Subtitle */}
-        <div className="mb-3.5">
-          <h3 className="text-base font-bold text-slate-100 leading-snug break-words">
+        <div className="mb-3.5 min-w-0">
+          <h3 className="text-base font-bold text-[#18181B] leading-snug break-words">
             {displayNameTH}
           </h3>
           {nameEN && (
-            <p className="text-xs text-indigo-400/90 font-medium mt-0.5 truncate">
+            <p className="text-xs text-[#52525B] font-medium mt-0.5 break-words">
               {nameEN}
             </p>
           )}
         </div>
 
-        {/* Row 3: Credits progress text */}
-        <div className="flex items-center justify-between gap-2 mb-2">
-          <div className="text-2xl font-black text-slate-100 tracking-tight">
+        {/* Row 3: Credits progress text & semantic chips */}
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div className="text-2xl font-extrabold text-[#18181B] tracking-tight tabular-nums">
             <span>{earnedCredits} / {requiredCredits}</span>
-            <span className="text-xs font-normal text-slate-400 ml-1.5">หน่วยกิต</span>
+            <span className="text-xs font-medium text-[#52525B] ml-1.5">หน่วยกิต</span>
           </div>
-          {inProgressCredits > 0 && (
-            <span className="text-xs font-medium text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/25 shrink-0 inline-flex items-center gap-1">
-              <Clock className="w-3 h-3" />
-              กำลังเรียน {inProgressCredits} นก.
-            </span>
-          )}
+
+          <div className="flex flex-wrap items-center justify-end gap-1.5">
+            {inProgressCredits > 0 && (
+              <span className="text-xs font-semibold text-[#B45309] bg-[#FFFBEB] px-2.5 py-0.5 rounded-full border border-[#FDE68A] shrink-0 inline-flex items-center gap-1 tabular-nums">
+                <Clock className="w-3 h-3 shrink-0" aria-hidden="true" />
+                กำลังเรียน {inProgressCredits} นก.
+              </span>
+            )}
+            {excessCredits > 0 && (
+              <span className="text-xs font-semibold text-[#047857] bg-[#ECFDF5] px-2.5 py-0.5 rounded-full border border-[#A7F3D0] shrink-0 tabular-nums">
+                เกินเกณฑ์ +{excessCredits} นก.
+              </span>
+            )}
+          </div>
         </div>
 
         {/* Row 4: Progress Bar */}
-        <div className="w-full bg-slate-800 rounded-full h-2 overflow-hidden flex mb-3.5">
+        <div
+          role="progressbar"
+          aria-valuenow={earnedPercentage}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label={`ความคืบหน้า ${displayNameTH}`}
+          className="w-full bg-[#EAE6E1] rounded-full h-2 overflow-hidden flex mb-3.5"
+        >
           <div
-            className={`h-full transition-all duration-500 ${
-              isMet ? 'bg-emerald-500' : 'bg-indigo-500'
+            className={`h-full transition-all duration-300 ${
+              isMet ? 'bg-[#059669]' : 'bg-[#DC2626]'
             }`}
             style={{ width: `${earnedPercentage}%` }}
           />
           {inProgressPercentage > 0 && (
             <div
-              className="h-full bg-amber-500 transition-all duration-500"
+              className="h-full bg-[#D97706] transition-all duration-300"
               style={{ width: `${inProgressPercentage}%` }}
             />
           )}
         </div>
       </div>
 
-      {/* Footer Area: Stats & Course Accordion */}
+      {/* Footer Area: Stats & Level 3 Course Accordion */}
       <div>
-        <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
-          <span className="inline-flex items-center gap-1.5">
-            <BookOpen className="w-3.5 h-3.5 text-slate-500" />
-            {courses.length > 0 ? `ผ่านแล้ว ${courses.length} วิชา` : 'ยังไม่มีวิชาที่ผ่าน'}
+        <div className="pt-3 border-t border-[#EAE6E1] flex items-center justify-between gap-2 text-xs text-[#52525B]">
+          <span className="inline-flex items-center gap-1.5 min-w-0">
+            <BookOpen className="w-3.5 h-3.5 text-[#52525B] shrink-0" aria-hidden="true" />
+            <span className="truncate">{footerSummaryText}</span>
           </span>
-          <span className="font-mono text-slate-400 font-semibold">
+          <span className="font-semibold text-[#18181B] tabular-nums shrink-0">
             {earnedPercentage}%
           </span>
         </div>
@@ -133,51 +181,87 @@ export const CategoryCardView: React.FC<CategoryCardViewProps> = ({ category }) 
           <>
             <button
               type="button"
-              onClick={() => setIsExpanded(!isExpanded)}
+              onClick={() => setIsExpanded((prev) => !prev)}
               aria-expanded={isExpanded}
-              className="w-full mt-2.5 flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg bg-slate-800/40 hover:bg-slate-800 text-xs text-slate-400 hover:text-slate-200 transition-colors border border-slate-700/40 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+              aria-controls={courseListId}
+              className={toggleButtonClasses}
             >
               <span>{isExpanded ? 'ซ่อนรายวิชา' : `ดูรายวิชาที่นับแล้ว (${courses.length})`}</span>
-              {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+              {isExpanded ? (
+                <ChevronUp className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              ) : (
+                <ChevronDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              )}
             </button>
 
             {isExpanded && (
-              <div className="mt-2.5 pt-2 border-t border-slate-800/80 space-y-1.5 max-h-48 overflow-y-auto pr-1">
-                {courses.map((course) => (
-                  <div
-                    key={course.code}
-                    className="flex items-center justify-between text-xs bg-slate-950/60 p-2 rounded-lg border border-slate-800/60"
-                  >
-                    <div className="min-w-0 pr-2">
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-mono text-indigo-400 font-semibold text-[11px]">
-                          {course.code}
-                        </span>
-                        <span className="text-slate-300 text-[11px] truncate">
-                          {course.title}
+              <ul
+                id={courseListId}
+                className="mt-2.5 pt-2.5 border-t border-[#EAE6E1] space-y-1.5 max-h-56 overflow-y-auto pr-1"
+              >
+                {courses.map((course) => {
+                  const baseKey = `${course.code}-${course.semester || 'na'}-${
+                    course.isCompleted ? 'done' : 'ip'
+                  }`;
+                  const count = (seenRowKeys.get(baseKey) ?? 0) + 1;
+                  seenRowKeys.set(baseKey, count);
+                  const rowKey = count === 1 ? baseKey : `${baseKey}-${count}`;
+                  const isOverflow = isElectiveOverflowCourse(id, course.code);
+
+                  return (
+                    <li
+                      key={rowKey}
+                      className="flex items-center justify-between gap-2 text-xs bg-[#FAF9F7] p-2.5 rounded-xl border border-[#EAE6E1] min-w-0"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                          <span className="font-mono text-[#B91C1C] font-semibold text-[11px] tabular-nums shrink-0">
+                            {course.code}
+                          </span>
+                          <span
+                            className="text-[#18181B] font-medium text-[11px] truncate min-w-0"
+                            title={course.title}
+                          >
+                            {course.title}
+                          </span>
+                          {isOverflow && (
+                            <span
+                              title="หน่วยกิตส่วนเกินโอนเข้าหมวดวิชาเลือกเสรี"
+                              className="text-[10px] font-semibold text-[#B91C1C] bg-[#FEF2F2] border border-[#FECACA] px-1.5 py-0.5 rounded-md shrink-0"
+                            >
+                              โอนส่วนเกิน
+                            </span>
+                          )}
+                        </div>
+                        {course.semester && (
+                          <span className="block text-[11px] text-[#52525B] mt-0.5 tabular-nums">
+                            ภาค {course.semester}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        {course.isCompleted ? (
+                          <span className="font-bold text-[#047857] text-xs px-2 py-0.5 rounded-md bg-[#ECFDF5] border border-[#A7F3D0] tabular-nums">
+                            {course.grade || 'ผ่าน'}
+                          </span>
+                        ) : (
+                          <span className="font-semibold text-[#B45309] text-[11px] px-2 py-0.5 rounded-md bg-[#FFFBEB] border border-[#FDE68A]">
+                            {course.grade ? `กำลังเรียน (${course.grade})` : 'กำลังเรียน'}
+                          </span>
+                        )}
+                        <span className="text-[11px] text-[#52525B] font-medium tabular-nums">
+                          {course.credits} นก.
                         </span>
                       </div>
-                      {course.semester && (
-                        <span className="text-[10px] text-slate-500">
-                          ภาค {course.semester}
-                        </span>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <span className="font-bold text-emerald-400 text-xs px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20">
-                        {course.grade}
-                      </span>
-                      <span className="text-[11px] text-slate-400 font-medium">
-                        {course.credits} นก.
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                    </li>
+                  );
+                })}
+              </ul>
             )}
           </>
         )}
       </div>
-    </div>
+    </article>
   );
 };
