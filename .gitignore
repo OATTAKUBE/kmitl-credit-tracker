@@ -7,6 +7,8 @@ job_pages5to16.txt
 .superpowers/
 *.pdf
 transcript_data.json
+.scratch/
+*.tsbuildinfo
 
 
 
