@@ -195,6 +195,12 @@ describe('PathSelectorView — 2-Track CS & 3-Track Stat with Fallback', () => {
     // ArrowLeft from first track wraps to last (overseas_training)
     fireEvent.keyDown(radios[0], { key: 'ArrowLeft' });
     expect(handleSelectPath).toHaveBeenCalledWith('overseas_training');
+
+    // Home jumps to first track and End jumps to last track
+    fireEvent.keyDown(radios[2], { key: 'Home' });
+    expect(handleSelectPath).toHaveBeenCalledWith('special_problem');
+    fireEvent.keyDown(radios[0], { key: 'End' });
+    expect(handleSelectPath).toHaveBeenCalledWith('overseas_training');
   });
 
   it('falls back cleanly to special_problem when cs_2564 receives overseas_training', () => {

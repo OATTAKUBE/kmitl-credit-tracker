@@ -218,7 +218,7 @@ export const CategoryGridView: React.FC<CategoryGridViewProps> = ({
             <button
               type="button"
               onClick={() => setSelectedGroup('all')}
-              className="text-xs font-semibold text-[#B91C1C] hover:text-[#DC2626] underline underline-offset-4 cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]"
+              className="text-xs font-semibold text-[#B91C1C] hover:text-[#DC2626] underline underline-offset-4 cursor-pointer rounded px-1 py-0.5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F7]"
             >
               แสดงทุกหมวดวิชา
             </button>

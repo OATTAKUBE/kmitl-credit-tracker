@@ -202,7 +202,7 @@ export const CategoryCardView: React.FC<CategoryCardViewProps> = ({
             {isExpanded && (
               <ul
                 id={courseListId}
-                className="kt-expand-reveal mt-2.5 pt-2.5 border-t border-[#EAE6E1] space-y-1.5 max-h-56 overflow-y-auto pr-1"
+                className="kt-expand-reveal mt-2.5 pt-2.5 border-t border-[#EAE6E1] space-y-1.5 max-h-56 overflow-y-auto pr-1 [scrollbar-width:thin] [scrollbar-color:#D6D0C8_transparent]"
               >
                 {courses.map((course) => {
                   const baseKey = `${course.code}-${course.semester || 'na'}-${

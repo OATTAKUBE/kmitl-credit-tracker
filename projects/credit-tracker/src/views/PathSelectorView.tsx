@@ -92,6 +92,10 @@ export const PathSelectorView: React.FC<PathSelectorViewProps> = ({
       nextIndex = (index + 1) % availablePaths.length;
     } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
       nextIndex = (index - 1 + availablePaths.length) % availablePaths.length;
+    } else if (event.key === 'Home') {
+      nextIndex = 0;
+    } else if (event.key === 'End') {
+      nextIndex = availablePaths.length - 1;
     }
 
     if (nextIndex !== null) {

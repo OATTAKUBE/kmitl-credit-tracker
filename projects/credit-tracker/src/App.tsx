@@ -37,13 +37,13 @@ const curriculumBadgeClasses =
   'text-[11px] font-semibold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA] tabular-nums';
 
 const selectContainerClasses =
-  'flex items-center gap-2 bg-[#FFFFFF] border border-[#EAE6E1] px-3 py-1.5 rounded-xl shadow-xs min-w-0 flex-1 sm:flex-initial focus-within:ring-2 focus-within:ring-[#DC2626]/20 focus-within:border-[#DC2626] transition-[border-color,box-shadow] duration-150';
+  'flex items-center gap-2 bg-[#FFFFFF] border border-[#EAE6E1] hover:border-[#D6D0C8] px-3 py-1.5 rounded-xl shadow-xs min-w-0 flex-1 sm:flex-initial focus-within:ring-2 focus-within:ring-[#DC2626]/20 focus-within:border-[#DC2626] transition-[border-color,box-shadow] duration-150';
 
 const selectControlClasses =
   'w-full min-w-0 truncate bg-transparent text-xs font-medium text-[#18181B] tabular-nums cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] rounded pr-1';
 
 const resetButtonClasses =
-  'inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-[#18181B] hover:text-[#B91C1C] bg-[#FFFFFF] hover:bg-[#FEF2F2] border border-[#EAE6E1] hover:border-[#FECACA] rounded-xl transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.98] cursor-pointer shadow-xs focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:outline-none shrink-0';
+  'inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-[#18181B] hover:text-[#B91C1C] bg-[#FFFFFF] hover:bg-[#FEF2F2] border border-[#EAE6E1] hover:border-[#FECACA] rounded-xl transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.98] cursor-pointer shadow-xs focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFFFFF] focus-visible:outline-none shrink-0';
 
 const footerClasses =
   'border-t border-[#EAE6E1] bg-[#FFFFFF] py-6 text-xs text-[#52525B]';

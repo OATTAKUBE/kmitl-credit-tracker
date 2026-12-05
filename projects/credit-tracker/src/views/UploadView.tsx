@@ -38,13 +38,13 @@ const errorAlertClasses =
   'kt-expand-reveal bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] rounded-2xl p-4 flex items-start gap-3.5 shadow-xs';
 
 const trustPillClasses =
-  'inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full border';
+  'inline-flex max-w-full items-center gap-1.5 text-left text-xs font-medium px-3 py-1.5 rounded-full border';
 
 const guidePanelClasses =
   'bg-[#FFFFFF] border border-[#EAE6E1] rounded-2xl shadow-xs overflow-hidden';
 
 const guideSummaryClasses =
-  'list-none flex items-center justify-between gap-3 px-4 py-3.5 text-xs sm:text-sm font-semibold text-[#18181B] cursor-pointer hover:bg-[#FAF9F7] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#DC2626] [&::-webkit-details-marker]:hidden';
+  'list-none select-none flex items-center justify-between gap-3 px-4 py-3.5 text-xs sm:text-sm font-semibold text-[#18181B] cursor-pointer hover:bg-[#FAF9F7] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#DC2626] [&::-webkit-details-marker]:hidden';
 
 const stepBadgeClasses =
   'w-5 h-5 rounded-full bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] text-[11px] font-bold inline-flex items-center justify-center shrink-0 tabular-nums mt-0.5';

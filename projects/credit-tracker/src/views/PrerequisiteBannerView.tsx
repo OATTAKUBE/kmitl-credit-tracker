@@ -42,7 +42,7 @@ export const PrerequisiteBannerView: React.FC<PrerequisiteBannerViewProps> = ({ 
             </span>
           </div>
 
-          <p className="text-xs text-[#52525B] leading-relaxed">
+          <p className="text-xs text-[#92400E] leading-relaxed">
             พบรายวิชาที่มีข้อกำหนดวิชาบังคับก่อนตามมติสภาวิชาการ แต่ยังไม่พบผลสอบผ่านของวิชาบังคับก่อนในใบทรานสคริปต์:
           </p>
 
@@ -54,7 +54,7 @@ export const PrerequisiteBannerView: React.FC<PrerequisiteBannerViewProps> = ({ 
               >
                 <span className={codeChipClasses}>{warning.courseCode}</span>
                 <span className="font-medium break-words">{warning.courseTitle}</span>
-                <span className="text-[#52525B] tabular-nums">
+                <span className="text-[#92400E] tabular-nums">
                   (
                   {warning.isCompleted ? 'ผ่านแล้ว' : 'กำลังศึกษา'} · ต้องผ่าน{' '}
                   {formatPrerequisiteCourseList(warning.missingPrerequisites)} ก่อน
