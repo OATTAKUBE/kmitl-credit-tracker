@@ -20,7 +20,7 @@ const headerIconTileClasses =
   'w-9 h-9 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626] flex items-center justify-center shrink-0';
 
 const allFilterBaseClasses =
-  'inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer shrink-0 tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F7]';
+  'inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-[color,background-color,border-color,box-shadow,transform] duration-150 active:scale-[0.99] cursor-pointer shrink-0 tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F7]';
 
 const allFilterActiveClasses =
   'bg-[#DC2626] text-white border-[#DC2626] shadow-xs hover:bg-[#B91C1C]';
@@ -29,7 +29,7 @@ const allFilterInactiveClasses =
   'bg-[#FFFFFF] text-[#18181B] border-[#EAE6E1] hover:border-[#DC2626]/60 hover:bg-[#FEF2F2] hover:text-[#B91C1C] shadow-xs';
 
 const groupCardBaseClasses =
-  'w-full text-left rounded-2xl border p-4 sm:p-5 transition-colors cursor-pointer flex flex-col justify-between gap-3.5 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F7]';
+  'w-full text-left rounded-2xl border p-4 sm:p-5 transition-[border-color,background-color,box-shadow,transform] duration-150 active:scale-[0.99] cursor-pointer flex flex-col justify-between gap-3.5 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F7]';
 
 const groupCardSelectedClasses =
   'border-[#DC2626] bg-[#FEF2F2]/60 ring-1 ring-[#DC2626] shadow-sm';
@@ -176,14 +176,14 @@ export const CategoryGridView: React.FC<CategoryGridViewProps> = ({
                   className="w-full bg-[#EAE6E1] rounded-full h-2 overflow-hidden flex"
                 >
                   <span
-                    className={`block h-full transition-all duration-300 ${
+                    className={`block h-full transition-[width,background-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                       group.isMet ? 'bg-[#059669]' : 'bg-[#DC2626]'
                     }`}
                     style={{ width: `${group.earnedPercentage}%` }}
                   />
                   {group.inProgressPercentage > 0 && (
                     <span
-                      className="block h-full bg-[#D97706] transition-all duration-300"
+                      className="block h-full bg-[#D97706] transition-[width,background-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
                       style={{ width: `${group.inProgressPercentage}%` }}
                     />
                   )}
@@ -225,7 +225,10 @@ export const CategoryGridView: React.FC<CategoryGridViewProps> = ({
           )}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div
+          key={effectiveSelectedGroup}
+          className="kt-enter-panel grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+        >
           {visibleCategories.map((category) => (
             <CategoryCardView
               key={category.id}

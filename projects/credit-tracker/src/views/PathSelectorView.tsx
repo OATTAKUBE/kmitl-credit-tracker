@@ -15,7 +15,7 @@ const cardContainerClasses =
   'bg-[#FFFFFF] border border-[#EAE6E1] rounded-3xl p-5 sm:p-6 md:p-8 shadow-sm flex flex-col justify-between h-full';
 
 const radioBaseClasses =
-  'w-full text-left p-3.5 rounded-2xl border transition-colors cursor-pointer flex items-start justify-between gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFFFFF]';
+  'w-full text-left p-3.5 rounded-2xl border transition-[border-color,background-color,box-shadow,transform] duration-150 active:scale-[0.99] cursor-pointer flex items-start justify-between gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFFFFF]';
 
 const radioSelectedClasses =
   'bg-[#FEF2F2] border-[#DC2626] ring-1 ring-[#DC2626]/30 text-[#18181B] shadow-xs';
@@ -146,7 +146,7 @@ export const PathSelectorView: React.FC<PathSelectorViewProps> = ({
             >
               <div className="flex items-start gap-3 min-w-0">
                 <div
-                  className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                  className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors duration-150 ${
                     isSelected
                       ? 'bg-[#DC2626] text-white border border-[#B91C1C]'
                       : 'bg-[#FFFFFF] text-[#52525B] border border-[#EAE6E1]'

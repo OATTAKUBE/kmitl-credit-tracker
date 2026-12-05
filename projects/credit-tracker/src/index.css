@@ -21,6 +21,9 @@
     --color-amber: #D97706;
     --color-amber-text: #B45309;
     --color-amber-tint: #FFFBEB;
+
+    /* Motion Tokens */
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   body {
@@ -37,13 +40,97 @@
   font-variant-numeric: tabular-nums;
 }
 
+@keyframes kt-surface-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes kt-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes kt-reveal-down {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes kt-ring-settle {
+  from {
+    opacity: 0.7;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes kt-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Surface & panel entrances keep content visible by default and only clarify state transitions */
+.kt-enter-surface {
+  animation: kt-surface-in 320ms var(--ease-out-expo) both;
+}
+
+.kt-enter-panel {
+  animation: kt-panel-in 200ms var(--ease-out-expo) both;
+}
+
+.kt-expand-reveal {
+  animation: kt-reveal-down 180ms var(--ease-out-expo) both;
+}
+
+.kt-ring-enter {
+  animation: kt-ring-settle 420ms var(--ease-out-expo) both;
+}
+
+details[open] > .kt-details-body {
+  animation: kt-reveal-down 200ms var(--ease-out-expo) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  .kt-enter-surface,
+  .kt-enter-panel,
+  .kt-expand-reveal,
+  .kt-ring-enter,
+  details[open] > .kt-details-body {
+    animation: kt-fade-in 120ms ease-out both;
+  }
+
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+    /* Strip spatial motion while keeping color/opacity state confirmations legible */
+    transition-property: color, background-color, border-color, opacity, box-shadow, stroke, fill !important;
   }
 }

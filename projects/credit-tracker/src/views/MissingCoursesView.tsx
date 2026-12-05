@@ -94,10 +94,10 @@ const countBadgeIncompleteClasses =
   'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]';
 
 const emptyStateClasses =
-  'bg-[#ECFDF5] border border-[#A7F3D0] rounded-2xl p-6 text-center space-y-2';
+  'kt-enter-panel bg-[#ECFDF5] border border-[#A7F3D0] rounded-2xl p-6 text-center space-y-2';
 
 const courseRowClasses =
-  'bg-[#FFFFFF] border border-[#EAE6E1] hover:border-[#FECACA] rounded-2xl p-3.5 sm:p-4 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+  'bg-[#FFFFFF] border border-[#EAE6E1] hover:border-[#FECACA] rounded-2xl p-3.5 sm:p-4 transition-[border-color,background-color] duration-150 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
 
 const courseCodeBadgeClasses =
   'font-mono tabular-nums text-xs font-semibold text-[#B91C1C] bg-[#FEF2F2] px-2 py-0.5 rounded-md border border-[#FECACA]';

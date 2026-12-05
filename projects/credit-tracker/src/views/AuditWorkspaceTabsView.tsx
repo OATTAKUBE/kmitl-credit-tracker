@@ -29,7 +29,7 @@ const tablistClasses =
   'grid grid-cols-1 sm:grid-cols-3 gap-1.5 p-1.5 rounded-2xl bg-[#FFFFFF] border border-[#EAE6E1] shadow-xs';
 
 const tabBaseClasses =
-  'w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFFFFF]';
+  'w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-[color,background-color,box-shadow,transform] duration-150 active:scale-[0.99] cursor-pointer min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFFFFF]';
 
 const tabActiveClasses = 'bg-[#DC2626] text-white shadow-xs hover:bg-[#B91C1C]';
 
@@ -37,10 +37,10 @@ const tabInactiveClasses =
   'bg-transparent text-[#52525B] hover:text-[#18181B] hover:bg-[#FAF9F7]';
 
 const badgeBaseClasses =
-  'inline-flex items-center justify-center min-w-6 px-2 py-0.5 rounded-full text-xs font-bold tabular-nums shrink-0';
+  'inline-flex items-center justify-center min-w-6 px-2 py-0.5 rounded-full text-xs font-bold tabular-nums shrink-0 transition-colors duration-150';
 
 const activeTabPanelClasses =
-  'rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F7]';
+  'kt-enter-panel rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F7]';
 
 function renderTabIcon(tabId: AuditTabId): React.ReactNode {
   switch (tabId) {

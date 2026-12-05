@@ -1,6 +1,6 @@
 import type React from 'react';
 import { useId, useState } from 'react';
-import { CheckCircle2, Clock, BookOpen, ChevronDown, ChevronUp } from 'lucide-react';
+import { CheckCircle2, Clock, BookOpen, ChevronDown } from 'lucide-react';
 import type { CategoryProgress, CurriculumId } from '../models/types';
 import { isElectiveOverflowCourse } from './curriculumHierarchy';
 
@@ -10,7 +10,7 @@ export interface CategoryCardViewProps {
 }
 
 const cardContainerClasses =
-  'bg-[#FFFFFF] border border-[#EAE6E1] rounded-2xl p-5 shadow-xs transition-colors hover:border-[#D6D0C8] flex flex-col justify-between min-w-0';
+  'bg-[#FFFFFF] border border-[#EAE6E1] rounded-2xl p-5 shadow-xs transition-[border-color,box-shadow] duration-150 hover:border-[#D6D0C8] hover:shadow-sm flex flex-col justify-between min-w-0';
 
 const groupBadgeBaseClasses =
   'text-[11px] font-medium tracking-wide px-2.5 py-0.5 rounded-full border truncate max-w-[180px]';
@@ -19,7 +19,7 @@ const statusBadgeBaseClasses =
   'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border shrink-0';
 
 const toggleButtonClasses =
-  'w-full mt-2.5 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[#FAF9F7] hover:bg-[#FEF2F2] text-xs font-medium text-[#52525B] hover:text-[#B91C1C] transition-colors border border-[#EAE6E1] hover:border-[#FECACA] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-1';
+  'w-full mt-2.5 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[#FAF9F7] hover:bg-[#FEF2F2] text-xs font-medium text-[#52525B] hover:text-[#B91C1C] transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.99] border border-[#EAE6E1] hover:border-[#FECACA] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-1';
 
 const getGroupBadgeClass = (group?: string): string => {
   if (group?.includes('ศึกษาทั่วไป')) {
@@ -155,14 +155,14 @@ export const CategoryCardView: React.FC<CategoryCardViewProps> = ({
           className="w-full bg-[#EAE6E1] rounded-full h-2 overflow-hidden flex mb-3.5"
         >
           <div
-            className={`h-full transition-all duration-300 ${
+            className={`h-full transition-[width,background-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
               isMet ? 'bg-[#059669]' : 'bg-[#DC2626]'
             }`}
             style={{ width: `${earnedPercentage}%` }}
           />
           {inProgressPercentage > 0 && (
             <div
-              className="h-full bg-[#D97706] transition-all duration-300"
+              className="h-full bg-[#D97706] transition-[width,background-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
               style={{ width: `${inProgressPercentage}%` }}
             />
           )}
@@ -191,17 +191,18 @@ export const CategoryCardView: React.FC<CategoryCardViewProps> = ({
               className={toggleButtonClasses}
             >
               <span>{isExpanded ? 'ซ่อนรายวิชา' : `ดูรายวิชาที่นับแล้ว (${courses.length})`}</span>
-              {isExpanded ? (
-                <ChevronUp className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              ) : (
-                <ChevronDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              )}
+              <ChevronDown
+                className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                  isExpanded ? 'rotate-180' : ''
+                }`}
+                aria-hidden="true"
+              />
             </button>
 
             {isExpanded && (
               <ul
                 id={courseListId}
-                className="mt-2.5 pt-2.5 border-t border-[#EAE6E1] space-y-1.5 max-h-56 overflow-y-auto pr-1"
+                className="kt-expand-reveal mt-2.5 pt-2.5 border-t border-[#EAE6E1] space-y-1.5 max-h-56 overflow-y-auto pr-1"
               >
                 {courses.map((course) => {
                   const baseKey = `${course.code}-${course.semester || 'na'}-${

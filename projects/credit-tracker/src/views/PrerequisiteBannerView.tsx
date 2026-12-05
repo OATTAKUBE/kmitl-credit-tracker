@@ -8,7 +8,7 @@ export interface PrerequisiteBannerViewProps {
 }
 
 const bannerClasses =
-  'bg-[#FFFBEB] border border-[#FDE68A] rounded-2xl p-4 sm:p-5 shadow-xs';
+  'kt-enter-panel bg-[#FFFBEB] border border-[#FDE68A] rounded-2xl p-4 sm:p-5 shadow-xs';
 
 const iconTileClasses =
   'w-9 h-9 rounded-xl bg-[#FFFFFF] border border-[#FDE68A] text-[#B45309] flex items-center justify-center shrink-0';

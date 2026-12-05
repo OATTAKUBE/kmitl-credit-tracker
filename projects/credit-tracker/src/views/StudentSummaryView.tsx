@@ -170,7 +170,7 @@ export const StudentSummaryView: React.FC<StudentSummaryViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigateTab?.('missing')}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer tabular-nums ${pillFocusClasses} ${
+                  className={`group inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.98] cursor-pointer tabular-nums ${pillFocusClasses} ${
                     missingCount > 0
                       ? 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA] hover:bg-[#FEE2E2]'
                       : 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0] hover:bg-[#D1FAE5]'
@@ -187,7 +187,10 @@ export const StudentSummaryView: React.FC<StudentSummaryViewProps> = ({
                       <span>ผ่านวิชาบังคับครบแล้ว</span>
                     </>
                   )}
-                  <ChevronRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <ChevronRight
+                    className="w-3.5 h-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
                 </button>
               )}
 
@@ -195,11 +198,14 @@ export const StudentSummaryView: React.FC<StudentSummaryViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigateTab?.('in_progress')}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A] hover:bg-[#FEF3C7] transition-colors cursor-pointer tabular-nums ${pillFocusClasses}`}
+                  className={`group inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A] hover:bg-[#FEF3C7] transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.98] cursor-pointer tabular-nums ${pillFocusClasses}`}
                 >
                   <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span>กำลังเรียนเทอมนี้ {inProgressCount} วิชา</span>
-                  <ChevronRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <ChevronRight
+                    className="w-3.5 h-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
                 </button>
               )}
             </div>
@@ -208,7 +214,7 @@ export const StudentSummaryView: React.FC<StudentSummaryViewProps> = ({
 
         {/* Right Section: Circular Progress Ring */}
         <div className="flex flex-col items-center justify-center shrink-0">
-          <div className="relative w-36 h-36 sm:w-40 sm:h-40 flex items-center justify-center">
+          <div className="kt-ring-enter relative w-36 h-36 sm:w-40 sm:h-40 flex items-center justify-center">
             <svg
               className="w-full h-full -rotate-90 transform"
               viewBox="0 0 130 130"
@@ -227,7 +233,7 @@ export const StudentSummaryView: React.FC<StudentSummaryViewProps> = ({
                 cx="65"
                 cy="65"
                 r={radius}
-                className={`fill-none transition-all duration-700 ease-out ${
+                className={`fill-none transition-[stroke-dashoffset,stroke] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                   effectiveEligible ? 'stroke-[#059669]' : 'stroke-[#DC2626]'
                 }`}
                 strokeWidth="10"

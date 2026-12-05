@@ -26,10 +26,10 @@ const summaryBadgeClasses =
   'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold tabular-nums shrink-0 self-start sm:self-auto bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]';
 
 const emptyStateClasses =
-  'bg-[#FAF9F7] border border-[#EAE6E1] rounded-2xl p-6 text-center space-y-2';
+  'kt-enter-panel bg-[#FAF9F7] border border-[#EAE6E1] rounded-2xl p-6 text-center space-y-2';
 
 const courseRowClasses =
-  'bg-[#FFFFFF] border border-[#EAE6E1] hover:border-[#FDE68A] rounded-2xl p-3.5 sm:p-4 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+  'bg-[#FFFFFF] border border-[#EAE6E1] hover:border-[#FDE68A] rounded-2xl p-3.5 sm:p-4 transition-[border-color,background-color] duration-150 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
 
 const courseCodeBadgeClasses =
   'font-mono tabular-nums text-xs font-semibold text-[#B45309] bg-[#FFFBEB] px-2 py-0.5 rounded-md border border-[#FDE68A]';

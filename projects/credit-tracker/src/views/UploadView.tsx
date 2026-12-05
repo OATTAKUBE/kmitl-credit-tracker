@@ -20,7 +20,7 @@ export interface UploadViewProps {
 }
 
 const dropzoneBaseClasses =
-  'relative border-2 border-dashed rounded-3xl p-6 sm:p-10 text-center transition-[border-color,background-color,box-shadow,transform] duration-200 select-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F7] focus-visible:outline-none';
+  'group/drop relative border-2 border-dashed rounded-3xl p-6 sm:p-10 text-center transition-[border-color,background-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] select-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F7] focus-visible:outline-none';
 
 const dropzoneDragOverClasses =
   'cursor-pointer border-[#DC2626] bg-[#FEF2F2] shadow-md scale-[1.01]';
@@ -32,10 +32,10 @@ const dropzoneProcessingClasses =
   'pointer-events-none cursor-wait border-[#EAE6E1] bg-[#FAF9F7] shadow-sm';
 
 const iconTileClasses =
-  'w-16 h-16 rounded-2xl bg-[#FEF2F2] border border-[#FECACA] flex items-center justify-center text-[#DC2626]';
+  'w-16 h-16 rounded-2xl border flex items-center justify-center text-[#DC2626] transition-[transform,background-color,border-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]';
 
 const errorAlertClasses =
-  'bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] rounded-2xl p-4 flex items-start gap-3.5 shadow-xs';
+  'kt-expand-reveal bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] rounded-2xl p-4 flex items-start gap-3.5 shadow-xs';
 
 const trustPillClasses =
   'inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full border';
@@ -168,7 +168,15 @@ export const UploadView: React.FC<UploadViewProps> = ({
         className={`${dropzoneBaseClasses} ${dropzoneStateClasses}`}
       >
         <div className="pointer-events-none flex flex-col items-center justify-center space-y-4">
-          <div className={iconTileClasses}>
+          <div
+            className={`${iconTileClasses} ${
+              isDragOver
+                ? '-translate-y-1 scale-105 bg-[#FEE2E2] border-[#DC2626]/50'
+                : !isProcessing
+                  ? 'bg-[#FEF2F2] border-[#FECACA] group-hover/drop:-translate-y-0.5'
+                  : 'bg-[#FEF2F2] border-[#FECACA]'
+            }`}
+          >
             {isProcessing ? (
               <Loader2 className="w-8 h-8 animate-spin" aria-hidden="true" />
             ) : (
@@ -224,7 +232,7 @@ export const UploadView: React.FC<UploadViewProps> = ({
           />
         </summary>
 
-        <div className="px-4 pb-4 pt-3 border-t border-[#EAE6E1] space-y-3 text-xs sm:text-sm text-[#52525B]">
+        <div className="kt-details-body px-4 pb-4 pt-3 border-t border-[#EAE6E1] space-y-3 text-xs sm:text-sm text-[#52525B]">
           <ol className="space-y-2.5">
             <li className="flex items-start gap-2.5">
               <span className={stepBadgeClasses}>1</span>
