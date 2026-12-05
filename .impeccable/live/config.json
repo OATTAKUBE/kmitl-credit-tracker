@@ -1,0 +1,6 @@
+{
+  "files": ["projects/credit-tracker/index.html"],
+  "insertBefore": "</body>",
+  "commentSyntax": "html",
+  "cspChecked": true
+}
