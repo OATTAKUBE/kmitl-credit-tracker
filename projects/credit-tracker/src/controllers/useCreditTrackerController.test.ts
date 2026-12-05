@@ -200,32 +200,32 @@ Cumulative GPA: 4.00
     expect(result.current.hasLoadedData).toBe(false);
   });
 
-  it('resets overseas_training to special_problem when switching from stat_2564 to cs_2564', () => {
+  it('resets overseas_training to special_problem when switching from stat_2565 to cs_2564', () => {
     saveAuditState({
       studentInfo: {
         name: 'นางสาวสถิติ ดีเด่น',
-        studentId: '65050888',
+        studentId: '67050888',
         degree: 'Bachelor of Science',
         program: 'Applied Statistics and Data Analytics',
       },
       courses: [
         {
           code: '05406169',
-          title: 'OVERSEAS PRACTICAL TRAINING 1',
-          credits: 3,
+          title: 'OVERSEAS TRAINING',
+          credits: 6,
           grade: 'S',
-          semester: '1st Semester, Year, 2024-2025',
+          semester: '1st Semester, Year, 2027-2028',
           isCompleted: true,
         },
       ],
       path: 'overseas_training',
-      curriculumId: 'stat_2564',
+      curriculumId: 'stat_2565',
       cumulativeGPA: 3.5,
     });
 
     const { result } = renderHook(() => useCreditTrackerController());
 
-    expect(result.current.currentCurriculum).toBe('stat_2564');
+    expect(result.current.currentCurriculum).toBe('stat_2565');
     expect(result.current.currentPath).toBe('overseas_training');
     expect(result.current.auditResult?.currentPath).toBe('overseas_training');
 
@@ -241,32 +241,32 @@ Cumulative GPA: 4.00
     expect(loadAuditState()?.path).toBe('special_problem');
   });
 
-  it('preserves valid coop path when switching from stat_2564 to cs_2564', () => {
+  it('preserves valid coop path when switching from stat_2565 to cs_2564', () => {
     saveAuditState({
       studentInfo: {
         name: 'นางสาวสถิติ สหกิจ',
-        studentId: '65050889',
+        studentId: '67050889',
         degree: 'Bachelor of Science',
         program: 'Applied Statistics and Data Analytics',
       },
       courses: [
         {
           code: '05406168',
-          title: 'COOPERATIVE EDUCATION',
+          title: 'CO-OPERATIVE EDUCATION',
           credits: 6,
           grade: 'S',
-          semester: '1st Semester, Year, 2024-2025',
+          semester: '1st Semester, Year, 2027-2028',
           isCompleted: true,
         },
       ],
       path: 'coop',
-      curriculumId: 'stat_2564',
+      curriculumId: 'stat_2565',
       cumulativeGPA: 3.4,
     });
 
     const { result } = renderHook(() => useCreditTrackerController());
 
-    expect(result.current.currentCurriculum).toBe('stat_2564');
+    expect(result.current.currentCurriculum).toBe('stat_2565');
     expect(result.current.currentPath).toBe('coop');
 
     act(() => {
@@ -277,6 +277,33 @@ Cumulative GPA: 4.00
     expect(result.current.currentPath).toBe('coop');
     expect(result.current.auditResult?.currentPath).toBe('coop');
     expect(loadAuditState()?.path).toBe('coop');
+  });
+
+  it('auto-detects stat_2565 and overseas_training path when uploading transcript with 05406169', async () => {
+    const extractMock = vi.mocked(pdfExtractorModule.extractTextFromPdf);
+    extractMock.mockResolvedValueOnce(`
+Name Miss Stat Student Student ID 67050123
+Degree Bachelor of Science Date of Graduation N/A
+Program Applied Statistics and Data Analytics
+COURSE TITLE CREDIT GRADE COURSE TITLE CREDIT GRADE
+1st Semester, Year, 2024-2025
+05406173 INTRODUCTION TO DATA SCIENCE 3 A
+05406169 OVERSEAS TRAINING 6
+Total number of credit earned: 3
+Cumulative GPA: 4.00
+`);
+
+    const { result } = renderHook(() => useCreditTrackerController());
+    const validPdf = new File(['%PDF-1.4...'], 'stat.pdf', { type: 'application/pdf' });
+
+    await act(async () => {
+      await result.current.handleFileUpload(validPdf);
+    });
+
+    expect(result.current.currentCurriculum).toBe('stat_2565');
+    expect(result.current.currentPath).toBe('overseas_training');
+    expect(result.current.auditResult?.curriculumId).toBe('stat_2565');
+    expect(result.current.auditResult?.currentPath).toBe('overseas_training');
   });
 
   it('normalizes stale cached cs_2564 + overseas_training state on mount', () => {

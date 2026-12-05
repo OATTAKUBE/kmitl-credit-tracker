@@ -117,7 +117,7 @@ describe('StudentSummaryView — Pearl White & Red Consolidated Top Summary', ()
         totalEarned={90}
         totalRequired={127}
         cumulativeGPA={3.25}
-        curriculumId="stat_2564"
+        curriculumId="stat_2565"
         currentPath="coop"
         onSelectPath={handleSelectPath}
         isEligible={false}
@@ -164,12 +164,12 @@ describe('PathSelectorView — 2-Track CS & 3-Track Stat with Fallback', () => {
     expect(container.innerHTML).not.toMatch(/truncate|line-clamp-2|slate-900|slate-950|indigo-|orange-/);
   });
 
-  it('renders 3 tracks for Stat 2564 including Overseas Internship and supports arrow-key navigation', () => {
+  it('renders 3 tracks for Stat 2565 including Overseas Internship and supports arrow-key navigation', () => {
     const handleSelectPath = vi.fn();
 
     render(
       <PathSelectorView
-        curriculumId="stat_2564"
+        curriculumId="stat_2565"
         currentPath="overseas_training"
         onSelectPath={handleSelectPath}
         layout="grid"
@@ -185,7 +185,8 @@ describe('PathSelectorView — 2-Track CS & 3-Track Stat with Fallback', () => {
     expect(radios[1].getAttribute('aria-checked')).toBe('false');
     expect(radios[2].getAttribute('aria-checked')).toBe('true');
     expect(screen.getByText('การฝึกงานต่างประเทศ (Overseas Internship)')).toBeDefined();
-    expect(screen.getByText('05406169 & 05406170')).toBeDefined();
+    expect(screen.getByText('05406169')).toBeDefined();
+    expect(screen.getByText('05406172')).toBeDefined();
 
     // ArrowRight wraps from last track (overseas_training) to first (special_problem)
     fireEvent.keyDown(radios[2], { key: 'ArrowRight' });

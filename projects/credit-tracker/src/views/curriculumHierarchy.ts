@@ -85,7 +85,7 @@ const MAJOR_GROUP_METADATA: Readonly<Record<MajorGroupId, MajorGroupMeta>> = {
 
 const ELECTIVE_OVERFLOW_CODE_PATTERN = /^(9064\d{4}|05506\d{3}|05406\d{3})$/;
 const CS_ELECTIVE_OVERFLOW_CODE_PATTERN = /^(9064\d{4}|05506\d{3})$/;
-const STAT_ELECTIVE_OVERFLOW_CODE_PATTERN = /^(9064\d{4}|05406\d{3})$/;
+const STAT_ELECTIVE_OVERFLOW_CODE_PATTERN = /^(90\d{6}|96641007|05406\d{3}|05106030|05206500|05306003)$/;
 
 export function resolveCategoryGroupTH(
   category: Pick<CategoryProgress, 'id' | 'groupTH'>
@@ -243,7 +243,7 @@ export function isElectiveOverflowCourse(
   switch (curriculumId) {
     case 'cs_2564':
       return CS_ELECTIVE_OVERFLOW_CODE_PATTERN.test(trimmedCode);
-    case 'stat_2564':
+    case 'stat_2565':
       return STAT_ELECTIVE_OVERFLOW_CODE_PATTERN.test(trimmedCode);
     case undefined:
       return ELECTIVE_OVERFLOW_CODE_PATTERN.test(trimmedCode);

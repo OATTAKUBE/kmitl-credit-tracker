@@ -37,14 +37,14 @@ function getPathIcon(pathKey: AlternativePath): React.ReactNode {
 }
 
 function getPathDescription(curriculumId: CurriculumId, pathKey: AlternativePath): string {
-  if (curriculumId === 'stat_2564') {
+  if (curriculumId === 'stat_2565') {
     switch (pathKey) {
       case 'special_problem':
-        return 'โครงงานปัญหาพิเศษ (05406167 ปัญหาพิเศษ 2 รวม 6 หน่วยกิต)';
+        return 'โครงงานปัญหาพิเศษ (05406172 ปัญหาพิเศษ รวม 6 หน่วยกิต)';
       case 'coop':
         return 'การปฏิบัติงานสหกิจศึกษาในสถานประกอบการเต็มเวลา 1 ภาคเรียน (05406168 สหกิจศึกษา รวม 6 หน่วยกิต)';
       case 'overseas_training':
-        return 'การปฏิบัติการฝึกงานต่างประเทศ (05406169 & 05406170 รวม 6 หน่วยกิต)';
+        return 'การปฏิบัติการฝึกงานต่างประเทศ (05406169 รวม 6 หน่วยกิต)';
     }
   }
   switch (pathKey) {

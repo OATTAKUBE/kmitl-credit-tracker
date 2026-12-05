@@ -7,7 +7,7 @@ import {
   isElectiveOverflowCourse,
 } from './curriculumHierarchy';
 import { CS_ORDERED_CATEGORIES, CS_REQUIREMENTS } from '../models/curriculums/cs2564';
-import { STAT_ORDERED_CATEGORIES, STAT_REQUIREMENTS } from '../models/curriculums/stat2564';
+import { STAT_ORDERED_CATEGORIES, STAT_REQUIREMENTS } from '../models/curriculums/stat2565';
 import type { CategoryId, CategoryProgress } from '../models/types';
 
 function buildCategoriesFromCurriculum(
@@ -87,7 +87,7 @@ describe('curriculumHierarchy helper', () => {
     expect(free.isMet).toBe(true);
   });
 
-  it('aggregates Stat 2564 (9 categories including ge_science and stat_core) into 3 Major Groups', () => {
+  it('aggregates Stat 2565 (9 categories including ge_science and stat_core) into 3 Major Groups', () => {
     const statCategories = buildCategoriesFromCurriculum(STAT_ORDERED_CATEGORIES, STAT_REQUIREMENTS, {
       ge_science: { earnedCredits: 6, inProgressCredits: 3, isMet: false },
       stat_core: { earnedCredits: 12, inProgressCredits: 3, isMet: false },
@@ -185,6 +185,8 @@ describe('curriculumHierarchy helper', () => {
     expect(isElectiveOverflowCourse('free_elective', '90642106')).toBe(true);
     expect(isElectiveOverflowCourse('free_elective', '05506907')).toBe(true);
     expect(isElectiveOverflowCourse('free_elective', '05406901')).toBe(true);
+    expect(isElectiveOverflowCourse('free_elective', '05306003', 'stat_2565')).toBe(true);
+    expect(isElectiveOverflowCourse('free_elective', '96641007', 'stat_2565')).toBe(true);
     expect(isElectiveOverflowCourse('free_elective', '01006001')).toBe(false);
     expect(isElectiveOverflowCourse('ge_elective', '90642106')).toBe(false);
     expect(isElectiveOverflowCourse('cs_elective', '05506907')).toBe(false);
@@ -257,7 +259,7 @@ describe('CategoryGridView Component', () => {
     expect(screen.getByText('แสดง 8 จาก 8 กลุ่มวิชา')).toBeDefined();
   });
 
-  it('adapts dynamically to Stat 2564 (9 categories: 4 GE, 4 Major, 1 Free Elective)', () => {
+  it('adapts dynamically to Stat 2565 (9 categories: 4 GE, 4 Major, 1 Free Elective)', () => {
     const statCategories = buildCategoriesFromCurriculum(STAT_ORDERED_CATEGORIES, STAT_REQUIREMENTS);
 
     render(<CategoryGridView categories={statCategories} orderedCategoryIds={STAT_ORDERED_CATEGORIES} />);

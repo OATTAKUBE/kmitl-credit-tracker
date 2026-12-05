@@ -4,7 +4,7 @@
  * Follows good-typescript standards (strict types, discriminated unions, type-only exports).
  */
 
-export type CurriculumId = 'cs_2564' | 'stat_2564';
+export type CurriculumId = 'cs_2564' | 'stat_2565';
 
 export type CategoryId =
   | 'ge_foundation'
@@ -33,12 +33,24 @@ export interface CourseEntry {
 
 export interface CurriculumCourse {
   code: string;
+  choiceCodes?: readonly string[];
   titleTH: string;
   titleEN: string;
   credits: number;
   category: CategoryId;
   yearSem?: string;
   isMandatory: boolean;
+}
+
+export interface MandatoryChoiceGroup {
+  id: string;
+  category: CategoryId;
+  requiredCount: number;
+  credits: number;
+  titleTH: string;
+  titleEN: string;
+  yearSem?: string;
+  optionCodes: readonly string[];
 }
 
 export interface CategoryProgress {
@@ -61,6 +73,39 @@ export interface StudentInfo {
   program: string;
 }
 
+export interface PrerequisiteCourseRef {
+  code: string;
+  titleTH: string;
+}
+
+export interface PrerequisiteRule {
+  requiredCourses: readonly PrerequisiteCourseRef[];
+  note?: string;
+}
+
+export type PrerequisiteStatus =
+  | {
+      courseCode: string;
+      isMet: true;
+      requiredCourses: readonly PrerequisiteCourseRef[];
+      note?: string;
+    }
+  | {
+      courseCode: string;
+      isMet: false;
+      requiredCourses: readonly PrerequisiteCourseRef[];
+      missingPrerequisites: readonly PrerequisiteCourseRef[];
+      note?: string;
+    };
+
+export interface PrerequisiteWarning {
+  courseCode: string;
+  courseTitle: string;
+  isCompleted: boolean;
+  missingPrerequisites: readonly PrerequisiteCourseRef[];
+  note?: string;
+}
+
 export interface AuditResult {
   studentInfo: StudentInfo;
   curriculumId: CurriculumId;
@@ -73,6 +118,8 @@ export interface AuditResult {
   missingMandatory: CurriculumCourse[];
   inProgressCourses: CourseEntry[];
   currentPath: AlternativePath;
+  prerequisiteStatuses: Readonly<Record<string, PrerequisiteStatus>>;
+  prerequisiteWarnings: readonly PrerequisiteWarning[];
 }
 
 export interface ParsedTranscript {
@@ -116,7 +163,10 @@ export interface CurriculumDefinition {
   orderedCategoryIds: CategoryId[];
   requirements: Record<string, CategoryRequirement>;
   mandatoryCourses: CurriculumCourse[];
+  mandatoryChoiceGroups?: readonly MandatoryChoiceGroup[];
+  prerequisites?: Readonly<Record<string, PrerequisiteRule>>;
   alternativePaths: Record<AlternativePath, AlternativePathOption | undefined>;
   codeAliases: Record<string, string>;
+  geCascadeOrder?: readonly CategoryId[];
   classifyCourse: (code: string) => CategoryId;
 }

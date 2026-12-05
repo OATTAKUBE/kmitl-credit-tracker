@@ -1,13 +1,18 @@
 import type React from 'react';
 import { useId, useMemo } from 'react';
-import { AlertCircle, CheckCircle2, Calendar, Clock } from 'lucide-react';
-import type { CategoryId, CurriculumCourse } from '../models/types';
+import { AlertCircle, AlertTriangle, CheckCircle2, Calendar, Clock } from 'lucide-react';
+import type { CategoryId, CurriculumCourse, PrerequisiteStatus } from '../models/types';
+import {
+  AMBER_WARNING_PILL_CLASSES,
+  formatPrerequisiteCourseList,
+} from './prerequisiteDisplay';
 
 export interface MissingCoursesViewProps {
   missing: CurriculumCourse[];
   curriculumName?: string;
   categoryLabels?: Record<string, string>;
   inProgressCourseCodes?: Set<string>;
+  prerequisiteStatuses?: Readonly<Record<string, PrerequisiteStatus>>;
 }
 
 const DEFAULT_CATEGORY_LABELS: Record<CategoryId, string> = {
@@ -31,6 +36,23 @@ const LEGACY_CATEGORY_LABELS: Record<string, string> = {
 
 function normalizeCourseCode(code: string): string {
   return code.trim().toUpperCase();
+}
+
+function isCourseInProgress(
+  course: CurriculumCourse,
+  normalizedInProgressCodes: ReadonlySet<string> | null
+): boolean {
+  if (!normalizedInProgressCodes) {
+    return false;
+  }
+  if (normalizedInProgressCodes.has(normalizeCourseCode(course.code))) {
+    return true;
+  }
+  return (
+    course.choiceCodes?.some((code) =>
+      normalizedInProgressCodes.has(normalizeCourseCode(code))
+    ) ?? false
+  );
 }
 
 function getCategoryLabel(
@@ -86,6 +108,11 @@ const categoryBadgeClasses =
 const inProgressBadgeClasses =
   'inline-flex items-center gap-1 text-xs font-medium text-[#B45309] bg-[#FFFBEB] border border-[#FDE68A] px-2.5 py-0.5 rounded-full shrink-0';
 
+const prereqMetBadgeClasses =
+  'inline-flex items-center gap-1 text-xs font-medium text-[#047857] bg-[#ECFDF5] border border-[#A7F3D0] px-2.5 py-0.5 rounded-full shrink-0 tabular-nums';
+
+const prereqUnmetBadgeClasses = AMBER_WARNING_PILL_CLASSES;
+
 const yearSemBadgeClasses =
   'inline-flex items-center gap-1.5 text-xs text-[#52525B] bg-[#FAF9F7] px-2.5 py-1 rounded-lg border border-[#EAE6E1] tabular-nums';
 
@@ -94,6 +121,7 @@ export const MissingCoursesView: React.FC<MissingCoursesViewProps> = ({
   curriculumName,
   categoryLabels,
   inProgressCourseCodes,
+  prerequisiteStatuses,
 }) => {
   const headingId = useId();
 
@@ -163,8 +191,8 @@ export const MissingCoursesView: React.FC<MissingCoursesViewProps> = ({
       ) : (
         <ul className="space-y-2.5">
           {missing.map((course) => {
-            const isInProgress =
-              normalizedInProgressCodes?.has(normalizeCourseCode(course.code)) ?? false;
+            const isInProgress = isCourseInProgress(course, normalizedInProgressCodes);
+            const prereqStatus = prerequisiteStatuses?.[course.code];
             return (
               <li key={course.code} className={courseRowClasses}>
                 <div className="space-y-1.5 min-w-0 flex-1">
@@ -178,6 +206,21 @@ export const MissingCoursesView: React.FC<MissingCoursesViewProps> = ({
                         <Clock className="w-3 h-3 shrink-0" aria-hidden="true" />
                         กำลังศึกษาเทอมนี้
                       </span>
+                    )}
+                    {prereqStatus && (
+                      prereqStatus.isMet ? (
+                        <span className={prereqMetBadgeClasses}>
+                          <CheckCircle2 className="w-3 h-3 shrink-0" aria-hidden="true" />
+                          ผ่านวิชาบังคับก่อนแล้ว ({prereqStatus.requiredCourses.map((c) => c.code).join(', ')})
+                        </span>
+                      ) : (
+                        <span className={prereqUnmetBadgeClasses}>
+                          <AlertTriangle className="w-3 h-3 shrink-0" aria-hidden="true" />
+                          ต้องผ่าน{' '}
+                          {formatPrerequisiteCourseList(prereqStatus.missingPrerequisites)}{' '}
+                          ก่อน
+                        </span>
+                      )
                     )}
                     <span className="text-xs font-medium text-[#52525B] tabular-nums">
                       {course.credits} หน่วยกิต

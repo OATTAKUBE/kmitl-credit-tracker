@@ -64,4 +64,37 @@ describe('Storage Adapter Model', () => {
     );
     expect(loadAuditState()).toBeNull();
   });
+
+  it('should migrate legacy stat_2564 curriculumId to stat_2565 transparently', () => {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        ...sampleState,
+        curriculumId: 'stat_2564',
+      })
+    );
+    const loaded = loadAuditState();
+    expect(loaded).not.toBeNull();
+    expect(loaded?.curriculumId).toBe('stat_2565');
+  });
+
+  it('should return null if stored data has unknown or corrupted curriculumId', () => {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        ...sampleState,
+        curriculumId: 'unknown_2560',
+      })
+    );
+    expect(loadAuditState()).toBeNull();
+
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        ...sampleState,
+        curriculumId: 12345,
+      })
+    );
+    expect(loadAuditState()).toBeNull();
+  });
 });

@@ -4,7 +4,7 @@
  */
 
 export * from './curriculums/cs2564';
-export * from './curriculums/stat2564';
+export * from './curriculums/stat2565';
 export * from './curriculums/registry';
 
 import type { AlternativePathOption } from './types';

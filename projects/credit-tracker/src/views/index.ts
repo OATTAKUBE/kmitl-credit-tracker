@@ -7,3 +7,4 @@ export * from './MissingCoursesView';
 export * from './InProgressView';
 export * from './GraduationBannerView';
 export * from './AuditWorkspaceTabsView';
+export * from './PrerequisiteBannerView';

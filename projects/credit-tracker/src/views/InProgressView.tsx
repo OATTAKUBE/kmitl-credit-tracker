@@ -1,10 +1,16 @@
 import type React from 'react';
 import { useId } from 'react';
-import { Clock, BookOpen, Calendar } from 'lucide-react';
-import type { CourseEntry } from '../models/types';
+import { AlertTriangle, Clock, BookOpen, Calendar } from 'lucide-react';
+import type { CourseEntry, PrerequisiteStatus } from '../models/types';
+import {
+  AMBER_WARNING_PILL_CLASSES,
+  formatPrerequisiteCourseList,
+} from './prerequisiteDisplay';
 
 export interface InProgressViewProps {
   courses: CourseEntry[];
+  prerequisiteStatuses?: Readonly<Record<string, PrerequisiteStatus>>;
+  codeAliases?: Readonly<Record<string, string>>;
 }
 
 const sectionCardClasses =
@@ -34,7 +40,25 @@ const semesterBadgeClasses =
 const statusBadgeClasses =
   'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]';
 
-export const InProgressView: React.FC<InProgressViewProps> = ({ courses }) => {
+const prereqWarningBadgeClasses = AMBER_WARNING_PILL_CLASSES;
+
+function resolvePrerequisiteStatus(
+  code: string,
+  prerequisiteStatuses?: Readonly<Record<string, PrerequisiteStatus>>,
+  codeAliases?: Readonly<Record<string, string>>
+): PrerequisiteStatus | undefined {
+  if (!prerequisiteStatuses) {
+    return undefined;
+  }
+  const canonical = codeAliases?.[code] ?? code;
+  return prerequisiteStatuses[canonical] ?? prerequisiteStatuses[code];
+}
+
+export const InProgressView: React.FC<InProgressViewProps> = ({
+  courses,
+  prerequisiteStatuses,
+  codeAliases,
+}) => {
   const headingId = useId();
   const totalInProgressCredits = courses.reduce((sum, c) => sum + c.credits, 0);
 
@@ -71,37 +95,52 @@ export const InProgressView: React.FC<InProgressViewProps> = ({ courses }) => {
         </div>
       ) : (
         <ul className="space-y-2.5">
-          {courses.map((course, idx) => (
-            <li
-              key={`${course.code}-${course.semester}-${idx}`}
-              className={courseRowClasses}
-            >
-              <div className="space-y-1.5 min-w-0 flex-1">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className={courseCodeBadgeClasses}>{course.code}</span>
-                  <span className="text-xs font-medium text-[#52525B] tabular-nums">
-                    {course.credits} หน่วยกิต
-                  </span>
-                  {course.semester && (
-                    <span className={semesterBadgeClasses}>
-                      <Calendar className="w-3 h-3 text-[#71717A] shrink-0" aria-hidden="true" />
-                      {course.semester}
-                    </span>
-                  )}
-                </div>
-                <p className="text-sm font-medium text-[#18181B] leading-snug break-words">
-                  {course.title}
-                </p>
-              </div>
+          {courses.map((course, idx) => {
+            const prereqStatus = resolvePrerequisiteStatus(
+              course.code,
+              prerequisiteStatuses,
+              codeAliases
+            );
 
-              <div className="shrink-0 self-start sm:self-center">
-                <span className={statusBadgeClasses}>
-                  <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  กำลังศึกษา
-                </span>
-              </div>
-            </li>
-          ))}
+            return (
+              <li
+                key={`${course.code}-${course.semester}-${idx}`}
+                className={courseRowClasses}
+              >
+                <div className="space-y-1.5 min-w-0 flex-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className={courseCodeBadgeClasses}>{course.code}</span>
+                    <span className="text-xs font-medium text-[#52525B] tabular-nums">
+                      {course.credits} หน่วยกิต
+                    </span>
+                    {course.semester && (
+                      <span className={semesterBadgeClasses}>
+                        <Calendar className="w-3 h-3 text-[#71717A] shrink-0" aria-hidden="true" />
+                        {course.semester}
+                      </span>
+                    )}
+                    {!prereqStatus?.isMet && prereqStatus && (
+                      <span className={prereqWarningBadgeClasses}>
+                        <AlertTriangle className="w-3 h-3 shrink-0" aria-hidden="true" />
+                        ยังไม่มีผลผ่านวิชาบังคับก่อน:{' '}
+                        {formatPrerequisiteCourseList(prereqStatus.missingPrerequisites)}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-sm font-medium text-[#18181B] leading-snug break-words">
+                    {course.title}
+                  </p>
+                </div>
+
+                <div className="shrink-0 self-start sm:self-center">
+                  <span className={statusBadgeClasses}>
+                    <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    กำลังศึกษา
+                  </span>
+                </div>
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>

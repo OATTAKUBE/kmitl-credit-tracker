@@ -17,6 +17,7 @@ import {
   MissingCoursesView,
   InProgressView,
   AuditWorkspaceTabsView,
+  PrerequisiteBannerView,
   type AuditTabId,
 } from './views';
 
@@ -189,6 +190,9 @@ export const App: React.FC = () => {
               onNavigateTab={setActiveTab}
             />
 
+            {/* Conditional Advisory Prerequisite Banner (only shown when warnings exist) */}
+            <PrerequisiteBannerView warnings={auditResult.prerequisiteWarnings} />
+
             {/* Segmented Three-Tab Audit Workspace */}
             <AuditWorkspaceTabsView
               activeTab={activeTab}
@@ -208,9 +212,16 @@ export const App: React.FC = () => {
                   curriculumName={activeCurriculum.nameTH}
                   categoryLabels={categoryLabels}
                   inProgressCourseCodes={inProgressCourseCodes}
+                  prerequisiteStatuses={auditResult.prerequisiteStatuses}
                 />
               }
-              inProgressPanel={<InProgressView courses={auditResult.inProgressCourses} />}
+              inProgressPanel={
+                <InProgressView
+                  courses={auditResult.inProgressCourses}
+                  prerequisiteStatuses={auditResult.prerequisiteStatuses}
+                  codeAliases={curriculumDef.codeAliases}
+                />
+              }
             />
           </div>
         )}

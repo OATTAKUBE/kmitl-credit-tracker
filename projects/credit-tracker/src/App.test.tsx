@@ -116,17 +116,17 @@ function seedStatAuditState() {
   saveAuditState({
     studentInfo: {
       name: 'นางสาวสถิติ ตัวอย่าง',
-      studentId: '65050999',
+      studentId: '67050999',
       degree: 'Bachelor of Science',
       program: 'Applied Statistics and Data Analytics',
     },
     courses: [
       {
-        code: '90641001',
+        code: '90642999',
         title: 'CHARM SCHOOL',
         credits: 3,
         grade: 'S',
-        semester: '1/2565',
+        semester: '1/2567',
         isCompleted: true,
       },
       {
@@ -134,15 +134,15 @@ function seedStatAuditState() {
         title: 'CALCULUS 1',
         credits: 3,
         grade: 'B',
-        semester: '1/2565',
+        semester: '1/2567',
         isCompleted: true,
       },
       {
         code: '05406002',
-        title: 'PRINCIPLES OF STATISTICS',
+        title: 'PRINCIPLE STATISTICS',
         credits: 3,
         grade: 'A',
-        semester: '1/2565',
+        semester: '1/2567',
         isCompleted: true,
       },
       {
@@ -150,20 +150,20 @@ function seedStatAuditState() {
         title: 'OPERATIONS RESEARCH',
         credits: 3,
         grade: '',
-        semester: '2/2567',
+        semester: '2/2568',
         isCompleted: false,
       },
       {
         code: '05406169',
-        title: 'OVERSEAS PRACTICAL TRAINING 1',
-        credits: 3,
+        title: 'OVERSEAS TRAINING',
+        credits: 6,
         grade: '',
-        semester: '2/2567',
+        semester: '2/2570',
         isCompleted: false,
       },
     ],
     path: 'overseas_training',
-    curriculumId: 'stat_2564',
+    curriculumId: 'stat_2565',
     cumulativeGPA: 3.55,
   });
 }
@@ -294,7 +294,7 @@ describe('App Component', () => {
 
     render(<App />);
 
-    // Stat 2564: 9 categories -> 4 GE (with ge_science), 4 Major (with stat_core), 1 Free Elective
+    // Stat 2565: 9 categories -> 4 GE (with ge_science), 4 Major (with stat_core), 1 Free Elective
     expect(screen.getByText('แสดง 9 จาก 9 กลุ่มวิชา')).toBeDefined();
     fireEvent.click(screen.getByRole('button', { name: /1\. หมวดวิชาศึกษาทั่วไป/ }));
     expect(screen.getByText('แสดง 4 จาก 9 กลุ่มวิชา')).toBeDefined();
@@ -303,6 +303,169 @@ describe('App Component', () => {
     fireEvent.click(screen.getByRole('button', { name: /2\. หมวดวิชาเฉพาะ/ }));
     expect(screen.getByText('แสดง 4 จาก 9 กลุ่มวิชา')).toBeDefined();
     expect(screen.getByText('กลุ่มวิชาแกนวิทยาศาสตร์และคณิตศาสตร์')).toBeDefined();
+  });
+
+  it('displays STAT 2565 GE Cascading Overflow in Free Electives with โอนส่วนเกิน badge', () => {
+    saveAuditState({
+      studentInfo: {
+        name: 'นางสาวสถิติ คาสเคด',
+        studentId: '67050555',
+        degree: 'Bachelor of Science',
+        program: 'Applied Statistics and Data Analytics',
+      },
+      courses: [
+        { code: '90642999', title: 'CHARM SCHOOL', credits: 3, grade: 'S', semester: '1/2567', isCompleted: true },
+        { code: '90641007', title: 'DIGITAL CITIZEN', credits: 3, grade: 'S', semester: '2/2567', isCompleted: true },
+        { code: '90644007', title: 'FOUNDATION ENGLISH 1', credits: 3, grade: 'S', semester: '1/2567', isCompleted: true },
+        { code: '90644008', title: 'FOUNDATION ENGLISH 2', credits: 3, grade: 'S', semester: '2/2567', isCompleted: true },
+        { code: '90644036', title: 'ENGLISH SKILL DEV', credits: 3, grade: 'B', semester: '1/2568', isCompleted: true },
+        { code: '90642152', title: 'GE CASCADE 1', credits: 3, grade: 'A', semester: '1/2568', isCompleted: true },
+        { code: '90642120', title: 'GE CASCADE 2', credits: 3, grade: 'A', semester: '1/2568', isCompleted: true },
+        { code: '90642138', title: 'GE CASCADE 3', credits: 3, grade: 'A', semester: '1/2568', isCompleted: true },
+        { code: '90642888', title: 'GE CASCADE 4', credits: 3, grade: 'S', semester: '2/2568', isCompleted: true },
+        { code: '90643023', title: 'GE CASCADE 5', credits: 3, grade: 'A', semester: '2/2568', isCompleted: true },
+        { code: '90643040', title: 'GE OVERFLOW TO FREE', credits: 3, grade: 'A', semester: '2/2568', isCompleted: true },
+      ],
+      path: 'special_problem',
+      curriculumId: 'stat_2565',
+      cumulativeGPA: 3.8,
+    });
+
+    render(<App />);
+
+    fireEvent.click(screen.getByRole('button', { name: /3\. หมวดวิชาเลือกเสรี/ }));
+    expect(screen.getAllByText('3 / 6')).toHaveLength(2);
+    fireEvent.click(screen.getByRole('button', { name: /ดูรายวิชาที่นับแล้ว/ }));
+    expect(screen.getByText('GE OVERFLOW TO FREE')).toBeDefined();
+    expect(screen.getByText('โอนส่วนเกิน')).toBeDefined();
+  });
+
+  it('tracks STAT 2565 Core Choice Group missing/in-progress state and overflows extra science course to free_elective', () => {
+    saveAuditState({
+      studentInfo: {
+        name: 'นางสาวสถิติ วิทย์แกน',
+        studentId: '67050666',
+        degree: 'Bachelor of Science',
+        program: 'Applied Statistics and Data Analytics',
+      },
+      courses: [
+        { code: '05016201', title: 'CALCULUS 1', credits: 3, grade: 'B', semester: '1/2567', isCompleted: true },
+        { code: '05406002', title: 'PRINCIPLE STATISTICS', credits: 3, grade: 'A', semester: '1/2567', isCompleted: true },
+        { code: '05016210', title: 'LINEAR ALGEBRA 1', credits: 3, grade: 'B', semester: '2/2567', isCompleted: true },
+        { code: '05406003', title: 'PROBABILITY', credits: 3, grade: 'B', semester: '1/2568', isCompleted: true },
+        // In-progress biology option when no science option has been passed yet
+        { code: '05206500', title: 'GENERAL BIOLOGY', credits: 3, grade: '', semester: '1/2569', isCompleted: false },
+      ],
+      path: 'special_problem',
+      curriculumId: 'stat_2565',
+      cumulativeGPA: 3.3,
+    });
+
+    const { unmount } = render(<App />);
+
+    const tabs = screen.getAllByRole('tab');
+    fireEvent.click(tabs[1]);
+    const missingPanel = screen.getByRole('tabpanel');
+    const choiceCodeEl = within(missingPanel).getByText('05106030 / 05206500 / 05306003');
+    expect(choiceCodeEl).toBeDefined();
+    const choiceRow = choiceCodeEl.closest('li');
+    expect(choiceRow).not.toBeNull();
+    expect(within(choiceRow!).getByText('กำลังศึกษาเทอมนี้')).toBeDefined();
+
+    unmount();
+    localStorage.clear();
+
+    // Completed 2 science choices -> second science overflows to free_elective with โอนส่วนเกิน badge
+    saveAuditState({
+      studentInfo: {
+        name: 'นางสาวสถิติ สองวิทย์',
+        studentId: '67050667',
+        degree: 'Bachelor of Science',
+        program: 'Applied Statistics and Data Analytics',
+      },
+      courses: [
+        { code: '05016201', title: 'CALCULUS 1', credits: 3, grade: 'B', semester: '1/2567', isCompleted: true },
+        { code: '05406002', title: 'PRINCIPLE STATISTICS', credits: 3, grade: 'A', semester: '1/2567', isCompleted: true },
+        { code: '05016210', title: 'LINEAR ALGEBRA 1', credits: 3, grade: 'B', semester: '2/2567', isCompleted: true },
+        { code: '05406003', title: 'PROBABILITY', credits: 3, grade: 'B', semester: '1/2568', isCompleted: true },
+        { code: '05106030', title: 'GENERAL CHEMISTRY', credits: 3, grade: 'B', semester: '1/2567', isCompleted: true },
+        { code: '05306003', title: 'GENERAL PHYSICS', credits: 3, grade: 'A', semester: '2/2567', isCompleted: true },
+      ],
+      path: 'special_problem',
+      curriculumId: 'stat_2565',
+      cumulativeGPA: 3.4,
+    });
+
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /3\. หมวดวิชาเลือกเสรี/ }));
+    fireEvent.click(screen.getByRole('button', { name: /ดูรายวิชาที่นับแล้ว/ }));
+    expect(screen.getByText('GENERAL PHYSICS')).toBeDefined();
+    expect(screen.getByText('โอนส่วนเกิน')).toBeDefined();
+  });
+
+  it('shows conditional advisory prerequisite banner and badges for unmet 05406002 and hides banner when satisfied', () => {
+    // 1. Unmet prerequisite: 05406147 in-progress + 05406152 completed without 05406002
+    saveAuditState({
+      studentInfo: {
+        name: 'นางสาวสถิติ บังคับก่อน',
+        studentId: '67050777',
+        degree: 'Bachelor of Science',
+        program: 'Applied Statistics and Data Analytics',
+      },
+      courses: [
+        { code: '05406152', title: 'NONPARAMETRIC STATISTICS', credits: 3, grade: 'A', semester: '2/2568', isCompleted: true },
+        { code: '05406147', title: 'STATISTICAL PACKAGE', credits: 3, grade: '', semester: '1/2569', isCompleted: false },
+      ],
+      path: 'special_problem',
+      curriculumId: 'stat_2565',
+      cumulativeGPA: 4.0,
+    });
+
+    const { unmount } = render(<App />);
+
+    // Advisory banner appears above the 3-tab workspace without deducting earned credits (still 3 / 127)
+    expect(screen.getAllByText(/\/ 127 นก\./)).toHaveLength(1);
+    const advisoryBanner = screen.getByRole('status', { name: /คำแนะนำวิชาบังคับก่อน/ });
+    expect(advisoryBanner.textContent).toContain('05406152');
+    expect(advisoryBanner.textContent).toContain('05406147');
+    expect(advisoryBanner.textContent).toContain('05406002');
+    expect(screen.getAllByRole('tab')).toHaveLength(3);
+
+    // Missing tab shows Amber requirement badge on 05406147
+    const tabs = screen.getAllByRole('tab');
+    fireEvent.click(tabs[1]);
+    const missingPanel = screen.getByRole('tabpanel');
+    expect(within(missingPanel).getByText(/ต้องผ่าน 05406002 หลักสถิติ ก่อน/)).toBeDefined();
+
+    // In-Progress tab shows Amber warning badge on 05406147
+    fireEvent.click(tabs[2]);
+    const inProgressPanel = screen.getByRole('tabpanel');
+    expect(within(inProgressPanel).getByText(/ยังไม่มีผลผ่านวิชาบังคับก่อน: 05406002 หลักสถิติ/)).toBeDefined();
+
+    unmount();
+    localStorage.clear();
+
+    // 2. Satisfied prerequisite: 05406002 completed -> advisory banner hidden, Missing tab shows Emerald readiness
+    saveAuditState({
+      studentInfo: {
+        name: 'นางสาวสถิติ ผ่านก่อน',
+        studentId: '67050778',
+        degree: 'Bachelor of Science',
+        program: 'Applied Statistics and Data Analytics',
+      },
+      courses: [
+        { code: '05406002', title: 'PRINCIPLE STATISTICS', credits: 3, grade: 'B+', semester: '1/2567', isCompleted: true },
+        { code: '05406152', title: 'NONPARAMETRIC STATISTICS', credits: 3, grade: 'A', semester: '2/2568', isCompleted: true },
+      ],
+      path: 'special_problem',
+      curriculumId: 'stat_2565',
+      cumulativeGPA: 3.75,
+    });
+
+    render(<App />);
+    expect(screen.queryByRole('status', { name: /คำแนะนำวิชาบังคับก่อน/ })).toBeNull();
+    fireEvent.click(screen.getAllByRole('tab')[1]);
+    expect(screen.getByText(/ผ่านวิชาบังคับก่อนแล้ว/)).toBeDefined();
   });
 
   it('updates tab badges, missing courses, and track fallback live when switching tracks and curriculums', () => {
@@ -318,19 +481,20 @@ describe('App Component', () => {
     // Switch to Missing tab first so live updates inside the tab are directly observable
     fireEvent.click(tabs[1]);
     const missingPanel = screen.getByRole('tabpanel');
-    expect(within(missingPanel).getByText('05406170')).toBeDefined();
+    expect(within(missingPanel).getByText('05406169')).toBeDefined();
+    expect(within(missingPanel).getByText('05406173')).toBeDefined();
     const overseasMissingCount = Number(tabs[1].textContent?.match(/\d+/)?.[0] ?? 0);
 
-    // Switch track from overseas_training (2 courses) -> coop (1 course)
+    // Switch track from overseas_training (1 course: 05406169) -> coop (1 course: 05406168)
     fireEvent.click(screen.getByRole('radio', { name: /สหกิจศึกษา/ }));
     const coopMissingCount = Number(tabs[1].textContent?.match(/\d+/)?.[0] ?? 0);
-    expect(coopMissingCount).toBe(overseasMissingCount - 1);
+    expect(coopMissingCount).toBe(overseasMissingCount);
     expect(within(missingPanel).getByText('05406168')).toBeDefined();
-    expect(within(missingPanel).queryByText('05406170')).toBeNull();
+    expect(within(missingPanel).queryByText('05406169')).toBeNull();
 
-    // Switch back to overseas_training, then switch Curriculum Stat 2564 -> CS 2564
+    // Switch back to overseas_training, then switch Curriculum Stat 2565 -> CS 2564
     fireEvent.click(screen.getByRole('radio', { name: /การฝึกงานต่างประเทศ/ }));
-    expect(within(missingPanel).getByText('05406170')).toBeDefined();
+    expect(within(missingPanel).getByText('05406169')).toBeDefined();
 
     const select = screen.getByLabelText('เลือกหลักสูตรการศึกษา') as HTMLSelectElement;
     fireEvent.change(select, { target: { value: 'cs_2564' } });
@@ -410,14 +574,14 @@ Cumulative GPA: 4.00
     expect(screen.getByText('CS 2564')).toBeDefined();
     expect(screen.getByText('KMITL Science Multi-Curriculum Model (CS 2564)')).toBeDefined();
 
-    fireEvent.change(select, { target: { value: 'stat_2564' } });
+    fireEvent.change(select, { target: { value: 'stat_2565' } });
 
-    expect(select.value).toBe('stat_2564');
-    expect(screen.getByText('STAT 2564')).toBeDefined();
+    expect(select.value).toBe('stat_2565');
+    expect(screen.getByText('STAT 2565')).toBeDefined();
     expect(
-      screen.getByText(/ระบบตรวจสอบหน่วยกิตตาม วท\.บ\. สถิติประยุกต์และการวิเคราะห์ข้อมูล/)
+      screen.getByText(/ระบบตรวจสอบหน่วยกิตตาม วท\.บ\. สถิติประยุกต์และการวิเคราะห์ข้อมูล \(หลักสูตร 2565\)/)
     ).toBeDefined();
-    expect(screen.getByText('KMITL Science Multi-Curriculum Model (STAT 2564)')).toBeDefined();
+    expect(screen.getByText('KMITL Science Multi-Curriculum Model (STAT 2565)')).toBeDefined();
 
     fireEvent.change(select, { target: { value: 'cs_2564' } });
     expect(screen.getByText('CS 2564')).toBeDefined();

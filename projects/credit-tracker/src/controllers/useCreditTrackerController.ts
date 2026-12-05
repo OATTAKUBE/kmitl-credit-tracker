@@ -112,12 +112,14 @@ export function useCreditTrackerController(): CreditTrackerController {
       // Auto-detect curriculum based on course prefixes (STAT: 05406xxx vs CS: 05506xxx)
       const detectedCurriculum = detectCurriculum(parsed.allCourses, currentCurriculum);
 
-      // Auto-detect path: if transcript contains Coop course (05506117 or 05406168), select coop
+      // Auto-detect path: coop (05506117 or 05406168), overseas_training (05406169 or 05406170), else special_problem
       const autoPath: AlternativePath = parsed.allCourses.some(
         (c) => c.code === '05506117' || c.code === '05406168'
       )
         ? 'coop'
-        : 'special_problem';
+        : parsed.allCourses.some((c) => c.code === '05406169' || c.code === '05406170')
+          ? 'overseas_training'
+          : 'special_problem';
 
       const result = auditGraduation(
         parsed.studentInfo,

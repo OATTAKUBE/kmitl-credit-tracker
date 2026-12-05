@@ -43,6 +43,71 @@ export function saveAuditState(state: StoredAuditState): void {
   }
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+function isCourseEntryShape(value: unknown): value is CourseEntry {
+  if (!isRecord(value)) {
+    return false;
+  }
+  return (
+    typeof value.code === 'string' &&
+    typeof value.title === 'string' &&
+    typeof value.credits === 'number' &&
+    typeof value.grade === 'string' &&
+    typeof value.semester === 'string' &&
+    typeof value.isCompleted === 'boolean'
+  );
+}
+
+function normalizeCurriculumId(value: unknown): CurriculumId | undefined {
+  if (value === 'cs_2564' || value === 'stat_2565') {
+    return value;
+  }
+  // Transparent migration for sessions cached before STAT 2565 replacement
+  if (value === 'stat_2564') {
+    return 'stat_2565';
+  }
+  return undefined;
+}
+
+function isStoredAuditState(value: unknown): value is StoredAuditState {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  const studentInfo = value.studentInfo;
+  if (
+    !isRecord(studentInfo) ||
+    typeof studentInfo.studentId !== 'string' ||
+    studentInfo.studentId.length === 0
+  ) {
+    return false;
+  }
+
+  if (!Array.isArray(value.courses) || !value.courses.every(isCourseEntryShape)) {
+    return false;
+  }
+
+  if (
+    value.curriculumId !== undefined &&
+    normalizeCurriculumId(value.curriculumId) === undefined
+  ) {
+    return false;
+  }
+
+  if (value.cumulativeGPA !== undefined && typeof value.cumulativeGPA !== 'number') {
+    return false;
+  }
+
+  return (
+    value.path === 'special_problem' ||
+    value.path === 'coop' ||
+    value.path === 'overseas_training'
+  );
+}
+
 /**
  * Loads and validates cached audit state from browser LocalStorage.
  * Returns null if no cached state exists or if data is corrupted/incomplete.
@@ -57,20 +122,20 @@ export function loadAuditState(): StoredAuditState | null {
       return null;
     }
 
-    const parsed = JSON.parse(raw);
-    if (
-      !parsed ||
-      typeof parsed !== 'object' ||
-      !parsed.studentInfo ||
-      typeof parsed.studentInfo !== 'object' ||
-      !parsed.studentInfo.studentId ||
-      !Array.isArray(parsed.courses) ||
-      (parsed.path !== 'special_problem' && parsed.path !== 'coop' && parsed.path !== 'overseas_training')
-    ) {
+    const parsed: unknown = JSON.parse(raw);
+    if (!isStoredAuditState(parsed)) {
       return null;
     }
 
-    return parsed as StoredAuditState;
+    const migratedCurriculumId = normalizeCurriculumId(parsed.curriculumId);
+    if (migratedCurriculumId !== undefined && migratedCurriculumId !== parsed.curriculumId) {
+      return {
+        ...parsed,
+        curriculumId: migratedCurriculumId,
+      };
+    }
+
+    return parsed;
   } catch (error) {
     console.warn('Failed to load audit state from localStorage:', error);
     return null;

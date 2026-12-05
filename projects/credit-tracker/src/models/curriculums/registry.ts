@@ -5,16 +5,16 @@ import type {
   CourseEntry,
 } from '../types';
 import { CS_2564_CURRICULUM } from './cs2564';
-import { STAT_2564_CURRICULUM } from './stat2564';
+import { STAT_2565_CURRICULUM } from './stat2565';
 
 export const CURRICULUMS: Record<CurriculumId, CurriculumDefinition> = {
   cs_2564: CS_2564_CURRICULUM,
-  stat_2564: STAT_2564_CURRICULUM,
+  stat_2565: STAT_2565_CURRICULUM,
 };
 
 export const AVAILABLE_CURRICULUMS: CurriculumMetadata[] = [
   CS_2564_CURRICULUM.metadata,
-  STAT_2564_CURRICULUM.metadata,
+  STAT_2565_CURRICULUM.metadata,
 ];
 
 export const DEFAULT_CURRICULUM_ID: CurriculumId = 'cs_2564';
@@ -25,7 +25,7 @@ export function getCurriculum(id: CurriculumId): CurriculumDefinition {
 
 /**
  * Automatically detects the student's curriculum by analyzing course code prefixes.
- * - 05406xxx -> Applied Statistics & Data Analytics (STAT 2564)
+ * - 05406xxx -> Applied Statistics & Data Analytics (STAT 2565)
  * - 05506xxx -> Computer Science (CS 2564)
  */
 export function detectCurriculum(
@@ -45,7 +45,7 @@ export function detectCurriculum(
   }
 
   if (statCount > csCount) {
-    return 'stat_2564';
+    return 'stat_2565';
   }
   if (csCount > statCount) {
     return 'cs_2564';

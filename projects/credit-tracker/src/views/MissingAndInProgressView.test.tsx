@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import { MissingCoursesView } from './MissingCoursesView';
 import { InProgressView } from './InProgressView';
-import { STAT_REQUIREMENTS } from '../models/curriculums/stat2564';
+import { STAT_REQUIREMENTS } from '../models/curriculums/stat2565';
 import type { CategoryId, CourseEntry, CurriculumCourse } from '../models/types';
 
 const DARK_OR_LEGACY_CLASSES = [
@@ -57,9 +57,9 @@ describe('MissingCoursesView — Pearl White & Red Redesign', () => {
       isMandatory: true,
     },
     {
-      code: '05406096',
-      titleTH: 'ความน่าจะเป็นและสถิติวิเคราะห์',
-      titleEN: 'PROBABILITY AND STATISTICAL ANALYSIS',
+      code: '05406173',
+      titleTH: 'วิทยาการข้อมูลเบื้องต้น',
+      titleEN: 'INTRODUCTION TO DATA SCIENCE',
       credits: 3,
       category: 'stat_mandatory',
       isMandatory: true,
@@ -110,7 +110,7 @@ describe('MissingCoursesView — Pearl White & Red Redesign', () => {
     expectNoLegacyDarkClasses(container);
   });
 
-  it('renders Stat 2564 missing courses with dynamic categoryLabels and omits yearSem cleanly when undefined', () => {
+  it('renders Stat 2565 missing courses with dynamic categoryLabels and omits yearSem cleanly when undefined', () => {
     const statCategoryLabels = Object.fromEntries(
       Object.entries(STAT_REQUIREMENTS).map(([k, v]) => [k, v.shortNameTH || v.nameTH])
     );
@@ -118,7 +118,7 @@ describe('MissingCoursesView — Pearl White & Red Redesign', () => {
     const { container } = render(
       <MissingCoursesView
         missing={statMissingCourses}
-        curriculumName="วท.บ. สถิติประยุกต์และการวิเคราะห์ข้อมูล (2564)"
+        curriculumName="วท.บ. สถิติประยุกต์และการวิเคราะห์ข้อมูล (2565)"
         categoryLabels={statCategoryLabels}
       />
     );
@@ -220,6 +220,77 @@ describe('MissingCoursesView — Pearl White & Red Redesign', () => {
     expect(inProgressPill.className).toContain('text-[#B45309]');
     expect(inProgressPill.className).toContain('bg-[#FFFBEB]');
     expect(within(dataStructItem).queryByText('กำลังศึกษาเทอมนี้')).toBeNull();
+  });
+
+  it('highlights Core Choice Group entry as กำลังศึกษาเทอมนี้ when any choiceCodes option is in progress', () => {
+    const choiceMissing: CurriculumCourse[] = [
+      {
+        code: '05106030 / 05206500 / 05306003',
+        choiceCodes: ['05106030', '05206500', '05306003'],
+        titleTH: 'เลือก 1 วิชา: เคมีทั่วไป / ชีววิทยาทั่วไป / ฟิสิกส์ทั่วไป',
+        titleEN: 'Choose 1: General Chemistry / General Biology / General Physics',
+        credits: 3,
+        category: 'stat_core',
+        yearSem: 'ชั้นปี 1 ภาคเรียนที่ 1',
+        isMandatory: true,
+      },
+    ];
+
+    render(
+      <MissingCoursesView
+        missing={choiceMissing}
+        inProgressCourseCodes={new Set(['05206500'])}
+      />
+    );
+
+    expect(screen.getByText('05106030 / 05206500 / 05306003')).toBeDefined();
+    expect(screen.getByText('กำลังศึกษาเทอมนี้')).toBeDefined();
+  });
+
+  it('renders Emerald or Amber prerequisite readiness badges on missing courses when prerequisiteStatuses is provided', () => {
+    const statPackageCourse: CurriculumCourse[] = [
+      {
+        code: '05406147',
+        titleTH: 'โปรแกรมสำเร็จรูปเชิงสถิติ',
+        titleEN: 'STATISTICAL PACKAGE',
+        credits: 3,
+        category: 'stat_mandatory',
+        yearSem: 'ชั้นปี 3 ภาคเรียนที่ 1',
+        isMandatory: true,
+      },
+    ];
+
+    const { rerender } = render(
+      <MissingCoursesView
+        missing={statPackageCourse}
+        prerequisiteStatuses={{
+          '05406147': {
+            courseCode: '05406147',
+            isMet: false,
+            requiredCourses: [{ code: '05406002', titleTH: 'หลักสถิติ' }],
+            missingPrerequisites: [{ code: '05406002', titleTH: 'หลักสถิติ' }],
+          },
+        }}
+      />
+    );
+
+    expect(screen.getByText(/ต้องผ่าน 05406002 หลักสถิติ ก่อน/)).toBeDefined();
+
+    rerender(
+      <MissingCoursesView
+        missing={statPackageCourse}
+        prerequisiteStatuses={{
+          '05406147': {
+            courseCode: '05406147',
+            isMet: true,
+            requiredCourses: [{ code: '05406002', titleTH: 'หลักสถิติ' }],
+          },
+        }}
+      />
+    );
+
+    expect(screen.getByText(/ผ่านวิชาบังคับก่อนแล้ว/)).toBeDefined();
+    expect(screen.queryByText(/ต้องผ่าน 05406002 หลักสถิติ ก่อน/)).toBeNull();
   });
 
   it('renders WCAG AA Emerald empty state when zero mandatory courses remain', () => {
@@ -379,5 +450,51 @@ describe('InProgressView — Pearl White & Red Redesign', () => {
     expect(container.innerHTML).toContain('min-w-0');
     expect(container.innerHTML).toContain('break-words');
     expect(container.innerHTML).not.toContain('max-h-[380px]');
+  });
+
+  it('renders Amber prerequisite warning badge on in-progress courses with unmet prerequisites and hides it when met', () => {
+    const statInProgress: CourseEntry[] = [
+      {
+        code: '05406174',
+        title: 'STATISTICAL PACKAGE',
+        credits: 3,
+        grade: '',
+        semester: '1/2569',
+        isCompleted: false,
+      },
+    ];
+
+    const { rerender } = render(
+      <InProgressView
+        courses={statInProgress}
+        codeAliases={{ '05406174': '05406147' }}
+        prerequisiteStatuses={{
+          '05406147': {
+            courseCode: '05406147',
+            isMet: false,
+            requiredCourses: [{ code: '05406002', titleTH: 'หลักสถิติ' }],
+            missingPrerequisites: [{ code: '05406002', titleTH: 'หลักสถิติ' }],
+          },
+        }}
+      />
+    );
+
+    expect(screen.getByText(/ยังไม่มีผลผ่านวิชาบังคับก่อน: 05406002 หลักสถิติ/)).toBeDefined();
+
+    rerender(
+      <InProgressView
+        courses={statInProgress}
+        codeAliases={{ '05406174': '05406147' }}
+        prerequisiteStatuses={{
+          '05406147': {
+            courseCode: '05406147',
+            isMet: true,
+            requiredCourses: [{ code: '05406002', titleTH: 'หลักสถิติ' }],
+          },
+        }}
+      />
+    );
+
+    expect(screen.queryByText(/ยังไม่มีผลผ่านวิชาบังคับก่อน/)).toBeNull();
   });
 });
