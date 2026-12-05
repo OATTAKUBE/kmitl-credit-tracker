@@ -187,6 +187,23 @@ describe('UploadView Component', () => {
     expect(dropzone.classList.contains('pointer-events-none')).toBe(true);
     expect(dropzone.classList.contains('cursor-pointer')).toBe(false);
   });
+
+  it('should display client-side privacy reassurance, supported curricula, and collapsible KMITL transcript guide with a single h2 heading', () => {
+    render(
+      <UploadView
+        onFileUpload={vi.fn()}
+        isProcessing={false}
+        error={null}
+      />
+    );
+
+    expect(screen.getByText(/ประมวลผลบนเบราว์เซอร์ 100%/)).toBeDefined();
+    expect(screen.getByText(/วิทยาการคอมพิวเตอร์ \(2564\)/)).toBeDefined();
+    expect(screen.getByText(/สถิติประยุกต์ฯ \(2565\)/)).toBeDefined();
+    expect(screen.getByText(/วิธีดาวน์โหลดไฟล์ Unofficial Transcript/)).toBeDefined();
+    expect(screen.getByRole('heading', { level: 2 })).toBeDefined();
+    expect(screen.queryByText(/ลองใช้ข้อมูลตัวอย่าง/)).toBeNull();
+  });
 });
 
 describe('StudentSummaryView Component', () => {
