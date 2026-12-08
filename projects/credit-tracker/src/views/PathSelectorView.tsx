@@ -12,16 +12,16 @@ export interface PathSelectorViewProps {
 }
 
 const cardContainerClasses =
-  'bg-[#FFFFFF] border border-[#EAE6E1] rounded-3xl p-5 sm:p-6 md:p-8 shadow-sm flex flex-col justify-between h-full';
+  'bg-[#FCFBF7] border border-[#E2DDD0] rounded-3xl p-5 sm:p-6 md:p-8 shadow-xs flex flex-col justify-between h-full';
 
 const radioBaseClasses =
-  'w-full text-left p-3.5 rounded-2xl border transition-[border-color,background-color,box-shadow,transform] duration-150 active:scale-[0.99] cursor-pointer flex items-start justify-between gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFFFFF]';
+  'w-full text-left p-3 rounded-2xl border transition-[border-color,background-color,box-shadow,transform] duration-150 active:scale-[0.99] cursor-pointer flex items-start justify-between gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCFBF7]';
 
 const radioSelectedClasses =
-  'bg-[#FEF2F2] border-[#DC2626] ring-1 ring-[#DC2626]/30 text-[#18181B] shadow-xs';
+  'bg-[#EAF2ED] border-[#2D6A4F] ring-1 ring-[#2D6A4F]/25 text-[#23211C] shadow-xs';
 
 const radioUnselectedClasses =
-  'bg-[#FAF9F7] border-[#EAE6E1] text-[#52525B] hover:border-[#FECACA] hover:bg-[#FEF2F2]/40';
+  'bg-[#F5F2EB] border-[#E2DDD0] text-[#575248] hover:border-[#B8D4C3] hover:bg-[#EAF2ED]/50';
 
 function getPathIcon(pathKey: AlternativePath): React.ReactNode {
   switch (pathKey) {
@@ -107,16 +107,16 @@ export const PathSelectorView: React.FC<PathSelectorViewProps> = ({
   };
 
   const content = (
-    <div className="space-y-4">
+    <div className="space-y-3.5">
       <div className="flex items-start gap-2.5">
-        <div className="w-9 h-9 rounded-xl bg-[#FEF2F2] border border-[#FECACA] flex items-center justify-center text-[#DC2626] shrink-0">
-          <Compass className="w-5 h-5" aria-hidden="true" />
+        <div className="w-8 h-8 rounded-xl bg-[#EAF2ED] border border-[#B8D4C3] flex items-center justify-center text-[#2D6A4F] shrink-0">
+          <Compass className="w-4 h-4" aria-hidden="true" />
         </div>
         <div className="min-w-0">
-          <h3 className="text-base font-semibold text-[#18181B] break-words">
+          <h3 className="text-sm sm:text-base font-semibold text-[#23211C] break-words">
             แผนการศึกษาทางเลือก (Alternative Study Track)
           </h3>
-          <p className="text-xs text-[#52525B] break-words">
+          <p className="text-xs text-[#575248] break-words">
             หมวดวิชาเฉพาะ - การศึกษาทางเลือก (<span className="tabular-nums">6</span> หน่วยกิต) กรุณาเลือกแผนการศึกษา
           </p>
         </div>
@@ -150,28 +150,28 @@ export const PathSelectorView: React.FC<PathSelectorViewProps> = ({
             >
               <div className="flex items-start gap-3 min-w-0">
                 <div
-                  className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors duration-150 ${
+                  className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors duration-150 ${
                     isSelected
-                      ? 'bg-[#DC2626] text-white border border-[#B91C1C]'
-                      : 'bg-[#FFFFFF] text-[#52525B] border border-[#EAE6E1]'
+                      ? 'bg-[#2D6A4F] text-[#FCFBF7] border border-[#21513C]'
+                      : 'bg-[#FCFBF7] text-[#575248] border border-[#E2DDD0]'
                   }`}
                 >
                   {getPathIcon(pathKey)}
                 </div>
 
                 <div className="min-w-0 space-y-1">
-                  <span className="font-semibold text-sm text-[#18181B] block whitespace-normal break-words leading-snug">
+                  <span className="font-semibold text-sm text-[#23211C] block whitespace-normal break-words leading-snug">
                     {pathOption.nameTH}
                   </span>
-                  <p className="text-xs text-[#52525B] leading-relaxed whitespace-normal break-words">
+                  <p className="text-xs text-[#575248] leading-relaxed whitespace-normal break-words">
                     {getPathDescription(curriculumId, pathKey)}
                   </p>
                   {courseCodes && (
                     <span
                       className={`inline-block font-mono text-[11px] font-semibold px-2 py-0.5 rounded-md border tabular-nums ${
                         isSelected
-                          ? 'bg-[#FFFFFF] text-[#B91C1C] border-[#FECACA]'
-                          : 'bg-[#FFFFFF] text-[#52525B] border-[#EAE6E1]'
+                          ? 'bg-[#FCFBF7] text-[#1E563F] border-[#B8D4C3]'
+                          : 'bg-[#FCFBF7] text-[#575248] border-[#E2DDD0]'
                       }`}
                     >
                       {courseCodes}
@@ -182,10 +182,10 @@ export const PathSelectorView: React.FC<PathSelectorViewProps> = ({
 
               <div className="shrink-0 pt-0.5 pl-1">
                 {isSelected ? (
-                  <CheckCircle2 className="w-4 h-4 text-[#DC2626]" aria-hidden="true" />
+                  <CheckCircle2 className="w-4 h-4 text-[#2D6A4F]" aria-hidden="true" />
                 ) : (
                   <div
-                    className="w-4 h-4 rounded-full border border-[#D4CFC9] bg-[#FFFFFF]"
+                    className="w-4 h-4 rounded-full border border-[#CFC8B8] bg-[#FCFBF7]"
                     aria-hidden="true"
                   />
                 )}

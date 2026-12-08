@@ -108,6 +108,34 @@ describe('StudentSummaryView — Pearl White & Red Consolidated Top Summary', ()
     fireEvent.click(screen.getByRole('button', { name: /กำลังเรียนเทอมนี้ 2 วิชา/ }));
   });
 
+  it('displays passed, in-progress, total studied, and remaining-after-term credits when totalInProgress is provided', () => {
+    render(
+      <StudentSummaryView
+        studentInfo={mockStudent}
+        totalEarned={85}
+        totalInProgress={18}
+        totalRequired={135}
+        cumulativeGPA={3.03}
+        curriculumName="วท.บ. วิทยาการคอมพิวเตอร์ (หลักสูตร 2564)"
+        isEligible={false}
+        missingCount={8}
+        inProgressCount={6}
+      />
+    );
+
+    expect(screen.getByText('เรียนผ่านแล้ว (สะสม)')).toBeDefined();
+    expect(screen.getByText('18 นก.')).toBeDefined();
+    expect(screen.getByText('รวมลงเรียน 103 จาก 135 นก.')).toBeDefined();
+    expect(screen.getByText('หากผ่านเทอมนี้เหลือ 32 นก.')).toBeDefined();
+    expect(
+      screen.getByRole('button', { name: /กำลังเรียนเทอมนี้ 6 วิชา \(18 นก\.\)/ })
+    ).toBeDefined();
+
+    // Preserves single Earned Credits readout invariant
+    expect(screen.getAllByText(/\/ 135 นก\./)).toHaveLength(1);
+    expect(screen.getAllByText(/85/)).toHaveLength(1);
+  });
+
   it('supports optional embedded PathSelectorView when currentPath and onSelectPath are provided', () => {
     const handleSelectPath = vi.fn();
 

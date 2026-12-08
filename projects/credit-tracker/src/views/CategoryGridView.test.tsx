@@ -340,4 +340,34 @@ describe('CategoryGridView Component', () => {
     render(<CategoryGridView categories={syntheticCategories} />);
     expect(screen.getByText('หมวดวิชาเลือกเสรี')).toBeDefined();
   });
+
+  it('expands and collapses all visible categories with courses via bulk toggle button', () => {
+    const csCategories = buildCategoriesFromCurriculum(CS_ORDERED_CATEGORIES, CS_REQUIREMENTS, {
+      ge_foundation: {
+        courses: [
+          { code: '90642999', title: 'CHARM SCHOOL', credits: 3, grade: 'S', semester: '1/2565', isCompleted: true },
+        ],
+      },
+      cs_mandatory: {
+        courses: [
+          { code: '05506003', title: 'PROGRAMMING FUNDAMENTALS', credits: 3, grade: 'A', semester: '1/2565', isCompleted: true },
+        ],
+      },
+    });
+
+    render(<CategoryGridView categories={csCategories} orderedCategoryIds={CS_ORDERED_CATEGORIES} />);
+
+    expect(screen.queryByText('CHARM SCHOOL')).toBeNull();
+    expect(screen.queryByText('PROGRAMMING FUNDAMENTALS')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'กางรายวิชาทุกหมวด' }));
+
+    expect(screen.getByText('CHARM SCHOOL')).toBeDefined();
+    expect(screen.getByText('PROGRAMMING FUNDAMENTALS')).toBeDefined();
+
+    fireEvent.click(screen.getByRole('button', { name: 'พับรายวิชาทั้งหมด' }));
+
+    expect(screen.queryByText('CHARM SCHOOL')).toBeNull();
+    expect(screen.queryByText('PROGRAMMING FUNDAMENTALS')).toBeNull();
+  });
 });

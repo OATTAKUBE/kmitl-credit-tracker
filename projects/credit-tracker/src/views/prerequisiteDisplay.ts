@@ -1,7 +1,7 @@
 import type { PrerequisiteCourseRef } from '../models/types';
 
 export const AMBER_WARNING_PILL_CLASSES =
-  'inline-flex items-center gap-1 text-xs font-medium text-[#B45309] bg-[#FFFBEB] border border-[#FDE68A] px-2.5 py-0.5 rounded-full shrink-0 tabular-nums';
+  'inline-flex items-center gap-1 text-xs font-medium text-[#8F5407] bg-[#FBF3DF] border border-[#E8D19A] px-2.5 py-0.5 rounded-full shrink-0 tabular-nums';
 
 export function formatPrerequisiteCourseList(
   courses: readonly PrerequisiteCourseRef[]

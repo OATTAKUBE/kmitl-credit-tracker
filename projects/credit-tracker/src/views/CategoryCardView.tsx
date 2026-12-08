@@ -1,16 +1,18 @@
 import type React from 'react';
 import { useId, useState } from 'react';
-import { CheckCircle2, Clock, BookOpen, ChevronDown } from 'lucide-react';
+import { CheckCircle2, Clock, BookOpen, ChevronDown, ArrowRightLeft } from 'lucide-react';
 import type { CategoryProgress, CurriculumId } from '../models/types';
 import { isElectiveOverflowCourse } from './curriculumHierarchy';
 
 export interface CategoryCardViewProps {
   category: CategoryProgress;
   curriculumId?: CurriculumId;
+  isExpanded?: boolean;
+  onToggleExpand?: () => void;
 }
 
 const cardContainerClasses =
-  'bg-[#FFFFFF] border border-[#EAE6E1] rounded-2xl p-5 shadow-xs transition-[border-color,box-shadow] duration-150 hover:border-[#D6D0C8] hover:shadow-sm flex flex-col justify-between min-w-0';
+  'bg-[#FCFBF7] border border-[#E2DDD0] rounded-2xl p-5 shadow-xs transition-[border-color,box-shadow] duration-150 hover:border-[#CFC8B8] hover:shadow-sm flex flex-col justify-between min-w-0';
 
 const groupBadgeBaseClasses =
   'text-[11px] font-medium tracking-wide px-2.5 py-0.5 rounded-full border truncate max-w-[180px]';
@@ -19,27 +21,38 @@ const statusBadgeBaseClasses =
   'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border shrink-0';
 
 const toggleButtonClasses =
-  'w-full mt-2.5 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[#FAF9F7] hover:bg-[#FEF2F2] text-xs font-medium text-[#52525B] hover:text-[#B91C1C] transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.99] border border-[#EAE6E1] hover:border-[#FECACA] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-1';
+  'w-full mt-2.5 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[#F5F2EB] hover:bg-[#EAF2ED] text-xs font-medium text-[#575248] hover:text-[#1E563F] transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.99] border border-[#E2DDD0] hover:border-[#B8D4C3] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-1';
 
 const getGroupBadgeClass = (group?: string): string => {
   if (group?.includes('ศึกษาทั่วไป')) {
-    return 'bg-[#FAF9F7] text-[#52525B] border-[#EAE6E1]';
+    return 'bg-[#F5F2EB] text-[#575248] border-[#E2DDD0]';
   }
   if (group?.includes('เฉพาะ')) {
-    return 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]';
+    return 'bg-[#EAF2ED] text-[#1E563F] border-[#B8D4C3]';
   }
   if (group?.includes('เลือกเสรี')) {
-    return 'bg-[#FAF9F7] text-[#18181B] border-[#D6D0C8]';
+    return 'bg-[#EFECE3] text-[#23211C] border-[#CFC8B8]';
   }
-  return 'bg-[#FAF9F7] text-[#52525B] border-[#EAE6E1]';
+  return 'bg-[#F5F2EB] text-[#575248] border-[#E2DDD0]';
 };
 
 export const CategoryCardView: React.FC<CategoryCardViewProps> = ({
   category,
   curriculumId,
+  isExpanded: controlledExpanded,
+  onToggleExpand,
 }) => {
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [uncontrolledExpanded, setUncontrolledExpanded] = useState(false);
   const courseListId = useId();
+  const isExpanded = controlledExpanded ?? uncontrolledExpanded;
+
+  const handleToggleExpand = () => {
+    if (onToggleExpand) {
+      onToggleExpand();
+    } else {
+      setUncontrolledExpanded((prev) => !prev);
+    }
+  };
 
   const {
     id,
@@ -96,14 +109,14 @@ export const CategoryCardView: React.FC<CategoryCardViewProps> = ({
 
           {isMet ? (
             <span
-              className={`${statusBadgeBaseClasses} bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]`}
+              className={`${statusBadgeBaseClasses} bg-[#E8F3EC] text-[#1E6B52] border-[#B4D6C2]`}
             >
               <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               ผ่านแล้ว
             </span>
           ) : (
             <span
-              className={`${statusBadgeBaseClasses} bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]`}
+              className={`${statusBadgeBaseClasses} bg-[#FBF3DF] text-[#8F5407] border-[#E8D19A]`}
             >
               <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               ยังไม่ครบ
@@ -113,11 +126,11 @@ export const CategoryCardView: React.FC<CategoryCardViewProps> = ({
 
         {/* Row 2: Full-Width Title and English Subtitle */}
         <div className="mb-3.5 min-w-0">
-          <h3 className="text-base font-bold text-[#18181B] leading-snug break-words">
+          <h3 className="text-base font-bold text-[#23211C] leading-snug break-words">
             {displayNameTH}
           </h3>
           {nameEN && (
-            <p className="text-xs text-[#52525B] font-medium mt-0.5 break-words">
+            <p className="text-xs text-[#575248] font-medium mt-0.5 break-words">
               {nameEN}
             </p>
           )}
@@ -125,20 +138,21 @@ export const CategoryCardView: React.FC<CategoryCardViewProps> = ({
 
         {/* Row 3: Credits progress text & semantic chips */}
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-          <div className="text-2xl font-extrabold text-[#18181B] tracking-tight tabular-nums">
+          <div className="text-2xl font-extrabold text-[#23211C] tracking-tight tabular-nums">
             <span>{earnedCredits} / {requiredCredits}</span>
-            <span className="text-xs font-medium text-[#52525B] ml-1.5">หน่วยกิต</span>
+            <span className="text-xs font-medium text-[#575248] ml-1.5">หน่วยกิต</span>
           </div>
 
           <div className="flex flex-wrap items-center justify-end gap-1.5">
             {inProgressCredits > 0 && (
-              <span className="text-xs font-semibold text-[#B45309] bg-[#FFFBEB] px-2.5 py-0.5 rounded-full border border-[#FDE68A] shrink-0 inline-flex items-center gap-1 tabular-nums">
+              <span className="text-xs font-semibold text-[#8F5407] bg-[#FBF3DF] px-2.5 py-0.5 rounded-full border border-[#E8D19A] shrink-0 inline-flex items-center gap-1 tabular-nums">
                 <Clock className="w-3 h-3 shrink-0" aria-hidden="true" />
                 กำลังเรียน {inProgressCredits} นก.
               </span>
             )}
             {excessCredits > 0 && (
-              <span className="text-xs font-semibold text-[#047857] bg-[#ECFDF5] px-2.5 py-0.5 rounded-full border border-[#A7F3D0] shrink-0 tabular-nums">
+              <span className="text-xs font-semibold text-[#1E6B52] bg-[#E8F3EC] px-2.5 py-0.5 rounded-full border border-[#B4D6C2] shrink-0 inline-flex items-center gap-1 tabular-nums">
+                <CheckCircle2 className="w-3 h-3 shrink-0" aria-hidden="true" />
                 เกินเกณฑ์ +{excessCredits} นก.
               </span>
             )}
@@ -152,17 +166,17 @@ export const CategoryCardView: React.FC<CategoryCardViewProps> = ({
           aria-valuemin={0}
           aria-valuemax={100}
           aria-label={`ความคืบหน้า ${displayNameTH}`}
-          className="w-full bg-[#EAE6E1] rounded-full h-2 overflow-hidden flex mb-3.5"
+          className="w-full bg-[#E2DDD0] rounded-full h-2 overflow-hidden flex mb-3.5"
         >
           <div
             className={`h-full transition-[width,background-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-              isMet ? 'bg-[#059669]' : 'bg-[#DC2626]'
+              isMet ? 'bg-[#1E6B52]' : 'bg-[#2D6A4F]'
             }`}
             style={{ width: `${earnedPercentage}%` }}
           />
           {inProgressPercentage > 0 && (
             <div
-              className="h-full bg-[#D97706] transition-[width,background-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+              className="h-full bg-[#C47F17] transition-[width,background-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
               style={{ width: `${inProgressPercentage}%` }}
             />
           )}
@@ -171,12 +185,12 @@ export const CategoryCardView: React.FC<CategoryCardViewProps> = ({
 
       {/* Footer Area: Stats & Level 3 Course Accordion */}
       <div>
-        <div className="pt-3 border-t border-[#EAE6E1] flex items-center justify-between gap-2 text-xs text-[#52525B]">
+        <div className="pt-3 border-t border-[#E2DDD0] flex items-center justify-between gap-2 text-xs text-[#575248]">
           <span className="inline-flex items-center gap-1.5 min-w-0">
-            <BookOpen className="w-3.5 h-3.5 text-[#52525B] shrink-0" aria-hidden="true" />
+            <BookOpen className="w-3.5 h-3.5 text-[#575248] shrink-0" aria-hidden="true" />
             <span className="truncate">{footerSummaryText}</span>
           </span>
-          <span className="font-semibold text-[#18181B] tabular-nums shrink-0">
+          <span className="font-semibold text-[#23211C] tabular-nums shrink-0">
             {earnedPercentage}%
           </span>
         </div>
@@ -185,7 +199,7 @@ export const CategoryCardView: React.FC<CategoryCardViewProps> = ({
           <>
             <button
               type="button"
-              onClick={() => setIsExpanded((prev) => !prev)}
+              onClick={handleToggleExpand}
               aria-expanded={isExpanded}
               aria-controls={courseListId}
               className={toggleButtonClasses}
@@ -202,7 +216,7 @@ export const CategoryCardView: React.FC<CategoryCardViewProps> = ({
             {isExpanded && (
               <ul
                 id={courseListId}
-                className="kt-expand-reveal mt-2.5 pt-2.5 border-t border-[#EAE6E1] space-y-1.5 max-h-56 overflow-y-auto pr-1 [scrollbar-width:thin] [scrollbar-color:#D6D0C8_transparent]"
+                className="kt-expand-reveal mt-2.5 divide-y divide-[#E2DDD0] rounded-xl border border-[#E2DDD0] bg-[#F5F2EB] overflow-hidden max-h-56 overflow-y-auto [scrollbar-width:thin] [scrollbar-color:#CFC8B8_transparent]"
               >
                 {courses.map((course) => {
                   const baseKey = `${course.code}-${course.semester || 'na'}-${
@@ -217,15 +231,15 @@ export const CategoryCardView: React.FC<CategoryCardViewProps> = ({
                   return (
                     <li
                       key={rowKey}
-                      className="flex items-center justify-between gap-2 text-xs bg-[#FAF9F7] p-2.5 rounded-xl border border-[#EAE6E1] min-w-0"
+                      className="flex items-center justify-between gap-2 text-xs px-3 py-2.5 min-w-0 transition-colors duration-150 hover:bg-[#EFECE3]"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-                          <span className="font-mono text-[#B91C1C] font-semibold text-[11px] tabular-nums shrink-0">
+                          <span className="font-mono text-[#1E563F] font-semibold text-[11px] tabular-nums shrink-0">
                             {course.code}
                           </span>
                           <span
-                            className="text-[#18181B] font-medium text-[11px] truncate min-w-0"
+                            className="text-[#23211C] font-medium text-[11px] truncate min-w-0"
                             title={course.title}
                           >
                             {course.title}
@@ -233,14 +247,15 @@ export const CategoryCardView: React.FC<CategoryCardViewProps> = ({
                           {isOverflow && (
                             <span
                               title="หน่วยกิตส่วนเกินโอนเข้าหมวดวิชาเลือกเสรี"
-                              className="text-[10px] font-semibold text-[#B91C1C] bg-[#FEF2F2] border border-[#FECACA] px-1.5 py-0.5 rounded-md shrink-0"
+                              className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#1E563F] bg-[#EAF2ED] border border-[#B8D4C3] px-1.5 py-0.5 rounded-md shrink-0"
                             >
+                              <ArrowRightLeft className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
                               โอนส่วนเกิน
                             </span>
                           )}
                         </div>
                         {course.semester && (
-                          <span className="block text-[11px] text-[#52525B] mt-0.5 tabular-nums">
+                          <span className="block text-[11px] text-[#575248] mt-0.5 tabular-nums">
                             ภาค {course.semester}
                           </span>
                         )}
@@ -248,15 +263,17 @@ export const CategoryCardView: React.FC<CategoryCardViewProps> = ({
 
                       <div className="flex items-center gap-2 shrink-0">
                         {course.isCompleted ? (
-                          <span className="font-bold text-[#047857] text-xs px-2 py-0.5 rounded-md bg-[#ECFDF5] border border-[#A7F3D0] tabular-nums">
+                          <span className="inline-flex items-center gap-1 font-bold text-[#1E6B52] text-xs px-2 py-0.5 rounded-md bg-[#E8F3EC] border border-[#B4D6C2] tabular-nums">
+                            <CheckCircle2 className="w-3 h-3 shrink-0" aria-hidden="true" />
                             {trimmedGrade || 'ผ่าน'}
                           </span>
                         ) : (
-                          <span className="font-semibold text-[#B45309] text-[11px] px-2 py-0.5 rounded-md bg-[#FFFBEB] border border-[#FDE68A]">
+                          <span className="inline-flex items-center gap-1 font-semibold text-[#8F5407] text-[11px] px-2 py-0.5 rounded-md bg-[#FBF3DF] border border-[#E8D19A]">
+                            <Clock className="w-3 h-3 shrink-0" aria-hidden="true" />
                             {trimmedGrade ? `กำลังเรียน (${trimmedGrade})` : 'กำลังเรียน'}
                           </span>
                         )}
-                        <span className="text-[11px] text-[#52525B] font-medium tabular-nums">
+                        <span className="text-[11px] text-[#575248] font-medium tabular-nums">
                           {course.credits} นก.
                         </span>
                       </div>

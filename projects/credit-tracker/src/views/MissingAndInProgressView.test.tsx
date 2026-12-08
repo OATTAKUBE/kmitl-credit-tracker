@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, within, fireEvent } from '@testing-library/react';
 import { MissingCoursesView } from './MissingCoursesView';
 import { InProgressView } from './InProgressView';
 import { STAT_REQUIREMENTS } from '../models/curriculums/stat2565';
@@ -101,10 +101,10 @@ describe('MissingCoursesView — Pearl White & Red Redesign', () => {
     expect(titleEnEl.className).toContain('break-words');
     expect(titleEnEl.className).not.toContain('font-mono');
 
-    // Course code uses crimson WCAG AA chip with tabular-nums
+    // Course code uses muted terracotta WCAG AA chip with tabular-nums
     const codeEl = screen.getByText('05506233');
-    expect(codeEl.className).toContain('text-[#B91C1C]');
-    expect(codeEl.className).toContain('bg-[#FEF2F2]');
+    expect(codeEl.className).toContain('text-[#9E382E]');
+    expect(codeEl.className).toContain('bg-[#FAEDEB]');
     expect(codeEl.className).toContain('tabular-nums');
 
     expectNoLegacyDarkClasses(container);
@@ -217,8 +217,8 @@ describe('MissingCoursesView — Pearl White & Red Redesign', () => {
     const dataStructItem = items[1];
 
     const inProgressPill = within(calculusItem).getByText('กำลังศึกษาเทอมนี้');
-    expect(inProgressPill.className).toContain('text-[#B45309]');
-    expect(inProgressPill.className).toContain('bg-[#FFFBEB]');
+    expect(inProgressPill.className).toContain('text-[#8F5407]');
+    expect(inProgressPill.className).toContain('bg-[#FBF3DF]');
     expect(within(dataStructItem).queryByText('กำลังศึกษาเทอมนี้')).toBeNull();
   });
 
@@ -304,14 +304,14 @@ describe('MissingCoursesView — Pearl White & Red Redesign', () => {
     expect(screen.queryByRole('list')).toBeNull();
 
     const badge = screen.getByText('ผ่านครบทุกวิชา');
-    expect(badge.className).toContain('bg-[#ECFDF5]');
-    expect(badge.className).toContain('text-[#047857]');
+    expect(badge.className).toContain('bg-[#E8F3EC]');
+    expect(badge.className).toContain('text-[#1E6B52]');
 
     const emptyHeading = screen.getByRole('heading', {
       level: 3,
       name: 'ผ่านวิชาบังคับครบถ้วนทุกรายวิชาแล้ว',
     });
-    expect(emptyHeading.className).toContain('text-[#047857]');
+    expect(emptyHeading.className).toContain('text-[#1E6B52]');
     expect(
       screen.getByText(/คุณได้ผ่านรายวิชาบังคับครบถ้วนตามเกณฑ์โครงสร้าง วท\.บ\. สถิติประยุกต์/)
     ).toBeDefined();
@@ -350,6 +350,52 @@ describe('MissingCoursesView — Pearl White & Red Redesign', () => {
     expect(container.innerHTML).toContain('break-words');
     expect(container.innerHTML).not.toContain('max-h-[420px]');
   });
+
+  it('filters missing courses by search query and quick filter chips with empty-state reset', () => {
+    render(
+      <MissingCoursesView
+        missing={csMissingCourses}
+        inProgressCourseCodes={new Set(['05506233'])}
+        prerequisiteStatuses={{
+          '05506013': {
+            courseCode: '05506013',
+            isMet: false,
+            requiredCourses: [{ code: '05506003', titleTH: 'หลักการเขียนโปรแกรม' }],
+            missingPrerequisites: [{ code: '05506003', titleTH: 'หลักการเขียนโปรแกรม' }],
+          },
+        }}
+      />
+    );
+
+    // Filter chip: not enrolled
+    fireEvent.click(screen.getByRole('button', { name: 'ยังไม่ลงเลย (1)' }));
+    expect(screen.getByText('05506013')).toBeDefined();
+    expect(screen.queryByText('05506233')).toBeNull();
+
+    // Filter chip: in-progress
+    fireEvent.click(screen.getByRole('button', { name: 'กำลังเรียนเทอมนี้ (1)' }));
+    expect(screen.getByText('05506233')).toBeDefined();
+    expect(screen.queryByText('05506013')).toBeNull();
+
+    // Filter chip: prerequisite-ready
+    fireEvent.click(screen.getByRole('button', { name: 'ไม่ติดวิชาบังคับก่อน (1)' }));
+    expect(screen.getByText('05506233')).toBeDefined();
+    expect(screen.queryByText('05506013')).toBeNull();
+
+    // Reset back to all and test search input + empty result reset
+    fireEvent.click(screen.getByRole('button', { name: 'ทั้งหมด (2)' }));
+    const searchInput = screen.getByLabelText('ค้นหารหัสวิชาหรือชื่อรายวิชาที่ยังขาด');
+    fireEvent.change(searchInput, { target: { value: 'โครงสร้างข้อมูล' } });
+    expect(screen.getByText('05506013')).toBeDefined();
+    expect(screen.queryByText('05506233')).toBeNull();
+
+    fireEvent.change(searchInput, { target: { value: '99999999' } });
+    expect(screen.getByText('ไม่พบรายวิชาที่ตรงกับเงื่อนไขการค้นหาหรือตัวกรอง')).toBeDefined();
+
+    fireEvent.click(screen.getByRole('button', { name: 'ล้างคำค้นหาและตัวกรอง' }));
+    expect(screen.getByText('05506233')).toBeDefined();
+    expect(screen.getByText('05506013')).toBeDefined();
+  });
 });
 
 describe('InProgressView — Pearl White & Red Redesign', () => {
@@ -384,8 +430,8 @@ describe('InProgressView — Pearl White & Red Redesign', () => {
     const { container } = render(<InProgressView courses={sampleCourses} />);
 
     const summaryBadge = screen.getByText('3 วิชา (7 หน่วยกิต)');
-    expect(summaryBadge.className).toContain('bg-[#FFFBEB]');
-    expect(summaryBadge.className).toContain('text-[#B45309]');
+    expect(summaryBadge.className).toContain('bg-[#FBF3DF]');
+    expect(summaryBadge.className).toContain('text-[#8F5407]');
     expect(summaryBadge.className).toContain('tabular-nums');
 
     const items = screen.getAllByRole('listitem');
@@ -404,16 +450,16 @@ describe('InProgressView — Pearl White & Red Redesign', () => {
     // Empty semester must not render a stray calendar pill
     expect(items[2].querySelector('svg.lucide-calendar')).toBeNull();
 
-    // Amber WCAG AA token verification
+    // Warm Honey-Ochre WCAG AA token verification
     const codeChip = within(items[0]).getByText('05506099');
-    expect(codeChip.className).toContain('text-[#B45309]');
-    expect(codeChip.className).toContain('bg-[#FFFBEB]');
+    expect(codeChip.className).toContain('text-[#8F5407]');
+    expect(codeChip.className).toContain('bg-[#FBF3DF]');
     expect(codeChip.className).toContain('tabular-nums');
 
     expectNoLegacyDarkClasses(container);
   });
 
-  it('renders clean Pearl White light empty state when no courses are in progress', () => {
+  it('renders clean Soft Oat Paper light empty state when no courses are in progress', () => {
     const { container } = render(<InProgressView courses={[]} />);
 
     expect(screen.getByText('0 วิชา (0 หน่วยกิต)')).toBeDefined();
@@ -424,8 +470,8 @@ describe('InProgressView — Pearl White & Red Redesign', () => {
       )
     ).toBeDefined();
 
-    expect(container.innerHTML).toContain('bg-[#FAF9F7]');
-    expect(container.innerHTML).toContain('text-[#52525B]');
+    expect(container.innerHTML).toContain('bg-[#F5F2EB]');
+    expect(container.innerHTML).toContain('text-[#575248]');
     expectNoLegacyDarkClasses(container);
   });
 

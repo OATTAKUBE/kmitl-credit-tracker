@@ -4,23 +4,36 @@
   :root {
     color-scheme: light;
 
-    /* Pearl White & Red Design Tokens (ADR-0003) */
-    --color-canvas: #FAF9F7;
-    --color-surface: #FFFFFF;
-    --color-border-pearl: #EAE6E1;
-    --color-ink-primary: #18181B;
-    --color-ink-secondary: #52525B;
-    --color-ink-muted: #71717A;
-    --color-crimson: #DC2626;
-    --color-crimson-hover: #B91C1C;
-    --color-crimson-tint: #FEF2F2;
-    --color-crimson-border: #FECACA;
-    --color-emerald: #059669;
-    --color-emerald-text: #047857;
-    --color-emerald-tint: #ECFDF5;
-    --color-amber: #D97706;
-    --color-amber-text: #B45309;
-    --color-amber-tint: #FFFBEB;
+    /* Soft Oat Paper & Botanical Sage Design Tokens */
+    --color-canvas: #F5F2EB;
+    --color-surface: #FCFBF7;
+    --color-surface-subtle: #EFECE3;
+    --color-border-oat: #E2DDD0;
+    --color-border-strong: #CFC8B8;
+    --color-ink-primary: #23211C;
+    --color-ink-secondary: #575248;
+    --color-ink-muted: #6C665A;
+    --color-sage: #2D6A4F;
+    --color-sage-hover: #21513C;
+    --color-sage-text: #1E563F;
+    --color-sage-tint: #EAF2ED;
+    --color-sage-tint-hover: #DCECE2;
+    --color-sage-border: #B8D4C3;
+    --color-moss: #257A5E;
+    --color-moss-text: #1E6B52;
+    --color-moss-tint: #E8F3EC;
+    --color-moss-tint-hover: #D7EBDF;
+    --color-moss-border: #B4D6C2;
+    --color-ochre: #C47F17;
+    --color-ochre-text: #8F5407;
+    --color-ochre-tint: #FBF3DF;
+    --color-ochre-tint-hover: #F5E7C4;
+    --color-ochre-border: #E8D19A;
+    --color-terracotta: #B44237;
+    --color-terracotta-text: #9E382E;
+    --color-terracotta-tint: #FAEDEB;
+    --color-terracotta-tint-hover: #F5DFDC;
+    --color-terracotta-border: #E5BEB9;
 
     /* Motion Tokens */
     --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -29,7 +42,7 @@
   body {
     background-color: var(--color-canvas);
     color: var(--color-ink-primary);
-    caret-color: var(--color-crimson);
+    caret-color: var(--color-sage);
     font-family: 'Noto Sans Thai', 'Sarabun', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
     min-height: 100vh;
     -webkit-font-smoothing: antialiased;
@@ -37,8 +50,8 @@
   }
 
   ::selection {
-    background-color: var(--color-crimson-tint);
-    color: var(--color-crimson-hover);
+    background-color: var(--color-sage-tint);
+    color: var(--color-sage-hover);
   }
 
   a {
@@ -103,6 +116,15 @@
   }
 }
 
+@keyframes kt-bar-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 /* Surface & panel entrances keep content visible by default and only clarify state transitions */
 .kt-enter-surface {
   animation: kt-surface-in 320ms var(--ease-out-expo) both;
@@ -114,6 +136,16 @@
 
 .kt-expand-reveal {
   animation: kt-reveal-down 180ms var(--ease-out-expo) both;
+}
+
+.kt-stagger-row {
+  animation: kt-panel-in 180ms var(--ease-out-expo) both;
+  animation-delay: calc(var(--kt-stagger-index, 0) * 18ms);
+}
+
+.kt-bar-fill {
+  transform-origin: left center;
+  animation: kt-bar-fill 450ms var(--ease-out-expo) both;
 }
 
 .kt-ring-enter {
@@ -132,9 +164,19 @@ details[open] > .kt-details-body {
   .kt-enter-surface,
   .kt-enter-panel,
   .kt-expand-reveal,
+  .kt-stagger-row,
   .kt-ring-enter,
   details[open] > .kt-details-body {
     animation: kt-fade-in 120ms ease-out both;
+    animation-delay: 0ms;
+  }
+
+  .kt-bar-fill {
+    animation: none;
+  }
+
+  .animate-spin {
+    animation: none !important;
   }
 
   *,

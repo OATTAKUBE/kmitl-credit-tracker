@@ -26,21 +26,22 @@ const WORKSPACE_TABS: readonly TabDescriptor[] = [
 ] as const;
 
 const tablistClasses =
-  'grid grid-cols-1 sm:grid-cols-3 gap-1.5 p-1.5 rounded-2xl bg-[#FFFFFF] border border-[#EAE6E1] shadow-xs';
+  'relative grid grid-cols-1 sm:grid-cols-3 gap-1.5 p-1.5 rounded-2xl bg-[#EFECE3] border border-[#E2DDD0] shadow-xs';
 
 const tabBaseClasses =
-  'w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-[color,background-color,box-shadow,transform] duration-150 active:scale-[0.99] cursor-pointer min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFFFFF]';
+  'relative z-10 w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-[color,background-color,transform] duration-150 active:scale-[0.99] cursor-pointer min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#EFECE3]';
 
-const tabActiveClasses = 'bg-[#DC2626] text-white shadow-xs hover:bg-[#B91C1C]';
+const tabActiveClasses =
+  'bg-[#2D6A4F] sm:bg-transparent text-[#FCFBF7] shadow-xs sm:shadow-none hover:bg-[#21513C] sm:hover:bg-transparent';
 
 const tabInactiveClasses =
-  'bg-transparent text-[#52525B] hover:text-[#18181B] hover:bg-[#FAF9F7]';
+  'bg-transparent text-[#575248] hover:text-[#23211C] hover:bg-[#FCFBF7]/80';
 
 const badgeBaseClasses =
   'inline-flex items-center justify-center min-w-6 px-2 py-0.5 rounded-full text-xs font-bold tabular-nums shrink-0 transition-colors duration-150';
 
 const activeTabPanelClasses =
-  'kt-enter-panel rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F7]';
+  'kt-enter-panel rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5F2EB]';
 
 function renderTabIcon(tabId: AuditTabId): React.ReactNode {
   switch (tabId) {
@@ -68,18 +69,18 @@ function getTabBadge(
       return null;
     case 'missing': {
       const classes = isActive
-        ? 'bg-white text-[#B91C1C]'
+        ? 'bg-[#FCFBF7] text-[#1E563F]'
         : missingCount > 0
-          ? 'bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]'
-          : 'bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]';
+          ? 'bg-[#FAEDEB] text-[#9E382E] border border-[#E5BEB9]'
+          : 'bg-[#E8F3EC] text-[#1E6B52] border border-[#B4D6C2]';
       return { count: missingCount, classes };
     }
     case 'in_progress': {
       const classes = isActive
-        ? 'bg-white text-[#B91C1C]'
+        ? 'bg-[#FCFBF7] text-[#1E563F]'
         : inProgressCount > 0
-          ? 'bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]'
-          : 'bg-[#FAF9F7] text-[#52525B] border border-[#EAE6E1]';
+          ? 'bg-[#FBF3DF] text-[#8F5407] border border-[#E8D19A]'
+          : 'bg-[#FCFBF7] text-[#575248] border border-[#E2DDD0]';
       return { count: inProgressCount, classes };
     }
     default: {
@@ -131,6 +132,11 @@ export const AuditWorkspaceTabsView: React.FC<AuditWorkspaceTabsViewProps> = ({
     }
   };
 
+  const activeIndex = Math.max(
+    0,
+    WORKSPACE_TABS.findIndex((tab) => tab.id === activeTab)
+  );
+
   return (
     <section aria-label="พื้นที่ตรวจสอบรายละเอียดหลักสูตร" className="space-y-5">
       <div
@@ -138,6 +144,12 @@ export const AuditWorkspaceTabsView: React.FC<AuditWorkspaceTabsViewProps> = ({
         aria-label="มุมมองรายละเอียดผลการตรวจสอบหน่วยกิต"
         className={tablistClasses}
       >
+        <div
+          aria-hidden="true"
+          className="hidden sm:block pointer-events-none absolute top-1.5 bottom-1.5 left-1.5 w-[calc((100%-24px)/3)] rounded-xl bg-[#2D6A4F] shadow-xs transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]"
+          style={{ transform: `translateX(calc(${activeIndex} * (100% + 6px)))` }}
+        />
+
         {WORKSPACE_TABS.map((tab, index) => {
           const isActive = activeTab === tab.id;
           const badge = getTabBadge(tab.id, isActive, missingCount, inProgressCount);

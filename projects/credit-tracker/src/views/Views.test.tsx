@@ -145,7 +145,7 @@ describe('UploadView Component', () => {
 
     fireEvent.dragOver(dropzone);
     expect(dropzone.classList.contains('scale-[1.01]')).toBe(true);
-    expect(dropzone.classList.contains('bg-[#FEF2F2]')).toBe(true);
+    expect(dropzone.classList.contains('bg-[#EAF2ED]')).toBe(true);
 
     fireEvent(
       dropzone,
@@ -155,7 +155,7 @@ describe('UploadView Component', () => {
       })
     );
     expect(dropzone.classList.contains('scale-[1.01]')).toBe(true);
-    expect(dropzone.classList.contains('bg-[#FEF2F2]')).toBe(true);
+    expect(dropzone.classList.contains('bg-[#EAF2ED]')).toBe(true);
 
     fireEvent(
       dropzone,
@@ -165,7 +165,7 @@ describe('UploadView Component', () => {
       })
     );
     expect(dropzone.classList.contains('scale-[1.01]')).toBe(false);
-    expect(dropzone.classList.contains('bg-[#FEF2F2]')).toBe(false);
+    expect(dropzone.classList.contains('bg-[#EAF2ED]')).toBe(false);
   });
 
   it('should keep full-contrast styling without opacity-75 when isProcessing is true', () => {

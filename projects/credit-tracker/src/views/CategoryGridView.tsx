@@ -1,6 +1,6 @@
 import type React from 'react';
 import { useMemo, useState } from 'react';
-import { CheckCircle2, Clock, Layers, LayoutGrid } from 'lucide-react';
+import { CheckCircle2, Clock, Layers, LayoutGrid, ChevronsUpDown } from 'lucide-react';
 import type { CategoryId, CategoryProgress, CurriculumId } from '../models/types';
 import { CategoryCardView } from './CategoryCardView';
 import {
@@ -17,25 +17,25 @@ export interface CategoryGridViewProps {
 }
 
 const headerIconTileClasses =
-  'w-9 h-9 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626] flex items-center justify-center shrink-0';
+  'w-9 h-9 rounded-xl bg-[#EAF2ED] border border-[#B8D4C3] text-[#2D6A4F] flex items-center justify-center shrink-0';
 
 const allFilterBaseClasses =
-  'inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-[color,background-color,border-color,box-shadow,transform] duration-150 active:scale-[0.99] cursor-pointer shrink-0 tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F7]';
+  'inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-[color,background-color,border-color,box-shadow,transform] duration-150 active:scale-[0.99] cursor-pointer shrink-0 tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5F2EB]';
 
 const allFilterActiveClasses =
-  'bg-[#DC2626] text-white border-[#DC2626] shadow-xs hover:bg-[#B91C1C]';
+  'bg-[#2D6A4F] text-[#FCFBF7] border-[#2D6A4F] shadow-xs hover:bg-[#21513C]';
 
 const allFilterInactiveClasses =
-  'bg-[#FFFFFF] text-[#18181B] border-[#EAE6E1] hover:border-[#DC2626]/60 hover:bg-[#FEF2F2] hover:text-[#B91C1C] shadow-xs';
+  'bg-[#FCFBF7] text-[#23211C] border-[#E2DDD0] hover:border-[#2D6A4F]/60 hover:bg-[#EAF2ED] hover:text-[#1E563F] shadow-xs';
 
 const groupCardBaseClasses =
-  'w-full text-left rounded-2xl border p-4 sm:p-5 transition-[border-color,background-color,box-shadow,transform] duration-150 active:scale-[0.99] cursor-pointer flex flex-col justify-between gap-3.5 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F7]';
+  'w-full text-left rounded-2xl border p-4 sm:p-5 transition-[border-color,background-color,box-shadow,transform] duration-150 active:scale-[0.99] cursor-pointer flex flex-col justify-between gap-3.5 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5F2EB]';
 
 const groupCardSelectedClasses =
-  'border-[#DC2626] bg-[#FEF2F2]/60 ring-1 ring-[#DC2626] shadow-sm';
+  'border-[#2D6A4F] bg-[#EAF2ED]/80 ring-1 ring-[#2D6A4F] shadow-sm';
 
 const groupCardUnselectedClasses =
-  'border-[#EAE6E1] bg-[#FFFFFF] hover:border-[#DC2626]/50 hover:bg-[#FAF9F7]/60 shadow-xs';
+  'border-[#E2DDD0] bg-[#FCFBF7] hover:border-[#2D6A4F]/50 hover:bg-[#EFECE3]/60 shadow-xs';
 
 export const CategoryGridView: React.FC<CategoryGridViewProps> = ({
   categories,
@@ -43,6 +43,9 @@ export const CategoryGridView: React.FC<CategoryGridViewProps> = ({
   curriculumId,
 }) => {
   const [selectedGroup, setSelectedGroup] = useState<MajorGroupFilter>('all');
+  const [expandedCategoryIds, setExpandedCategoryIds] = useState<ReadonlySet<CategoryId>>(
+    () => new Set()
+  );
 
   const majorGroups = useMemo(
     () => aggregateMajorGroups(categories, orderedCategoryIds),
@@ -62,6 +65,15 @@ export const CategoryGridView: React.FC<CategoryGridViewProps> = ({
     [majorGroups, effectiveSelectedGroup]
   );
 
+  const expandableCategoryIds = useMemo(
+    () => visibleCategories.filter((cat) => cat.courses.length > 0).map((cat) => cat.id),
+    [visibleCategories]
+  );
+
+  const allVisibleExpanded =
+    expandableCategoryIds.length > 0 &&
+    expandableCategoryIds.every((id) => expandedCategoryIds.has(id));
+
   const totalCategoryCount = useMemo(
     () => majorGroups.reduce((sum, group) => sum + group.categoryCount, 0),
     [majorGroups]
@@ -69,6 +81,34 @@ export const CategoryGridView: React.FC<CategoryGridViewProps> = ({
 
   const handleToggleGroup = (groupId: MajorGroupId) => {
     setSelectedGroup((prev) => (prev === groupId ? 'all' : groupId));
+  };
+
+  const handleToggleSingleCategory = (categoryId: CategoryId) => {
+    setExpandedCategoryIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(categoryId)) {
+        next.delete(categoryId);
+      } else {
+        next.add(categoryId);
+      }
+      return next;
+    });
+  };
+
+  const handleToggleAllCategories = () => {
+    setExpandedCategoryIds((prev) => {
+      const next = new Set(prev);
+      if (allVisibleExpanded) {
+        for (const id of expandableCategoryIds) {
+          next.delete(id);
+        }
+      } else {
+        for (const id of expandableCategoryIds) {
+          next.add(id);
+        }
+      }
+      return next;
+    });
   };
 
   return (
@@ -82,11 +122,11 @@ export const CategoryGridView: React.FC<CategoryGridViewProps> = ({
           <div className="min-w-0">
             <h2
               id="curriculum-categories-heading"
-              className="text-lg font-bold text-[#18181B] tracking-tight"
+              className="text-lg font-bold text-[#23211C] tracking-tight"
             >
               ความคืบหน้ารายหมวดวิชา (Curriculum Categories)
             </h2>
-            <p className="text-xs sm:text-sm text-[#52525B]">
+            <p className="text-xs sm:text-sm text-[#575248]">
               เลือกหมวดวิชาหลักด้านล่างเพื่อกรองกลุ่มวิชาย่อย หรือดูภาพรวมทั้งหมด
             </p>
           </div>
@@ -128,21 +168,21 @@ export const CategoryGridView: React.FC<CategoryGridViewProps> = ({
                 {/* Title & Status Badge */}
                 <span className="flex items-start justify-between gap-2">
                   <span className="block min-w-0">
-                    <span className="block text-sm sm:text-base font-bold text-[#18181B] leading-snug break-words">
+                    <span className="block text-sm sm:text-base font-bold text-[#23211C] leading-snug break-words">
                       {group.numberedTitleTH}
                     </span>
-                    <span className="block text-xs text-[#52525B] font-medium mt-0.5">
+                    <span className="block text-xs text-[#575248] font-medium mt-0.5">
                       {group.titleEN}
                     </span>
                   </span>
 
                   {group.isMet ? (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0] shrink-0">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#E8F3EC] text-[#1E6B52] border border-[#B4D6C2] shrink-0">
                       <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                       ผ่านแล้ว
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A] shrink-0">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#FBF3DF] text-[#8F5407] border border-[#E8D19A] shrink-0">
                       <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                       ยังไม่ครบ
                     </span>
@@ -151,15 +191,15 @@ export const CategoryGridView: React.FC<CategoryGridViewProps> = ({
 
                 {/* Credits & In-progress Readout */}
                 <span className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="block text-xl sm:text-2xl font-extrabold text-[#18181B] tracking-tight tabular-nums">
+                  <span className="block text-xl sm:text-2xl font-extrabold text-[#23211C] tracking-tight tabular-nums">
                     <span>
                       {group.earnedCredits} / {group.requiredCredits}
                     </span>
-                    <span className="text-xs font-medium text-[#52525B] ml-1.5">หน่วยกิต</span>
+                    <span className="text-xs font-medium text-[#575248] ml-1.5">หน่วยกิต</span>
                   </span>
 
                   {group.inProgressCredits > 0 && (
-                    <span className="text-xs font-semibold text-[#B45309] bg-[#FFFBEB] px-2.5 py-0.5 rounded-full border border-[#FDE68A] shrink-0 inline-flex items-center gap-1 tabular-nums">
+                    <span className="text-xs font-semibold text-[#8F5407] bg-[#FBF3DF] px-2.5 py-0.5 rounded-full border border-[#E8D19A] shrink-0 inline-flex items-center gap-1 tabular-nums">
                       <Clock className="w-3 h-3 shrink-0" aria-hidden="true" />
                       กำลังเรียน {group.inProgressCredits} นก.
                     </span>
@@ -173,17 +213,17 @@ export const CategoryGridView: React.FC<CategoryGridViewProps> = ({
                   aria-valuemin={0}
                   aria-valuemax={100}
                   aria-label={`ความคืบหน้า ${group.groupTH}`}
-                  className="w-full bg-[#EAE6E1] rounded-full h-2 overflow-hidden flex"
+                  className="w-full bg-[#E2DDD0] rounded-full h-2 overflow-hidden flex"
                 >
                   <span
                     className={`block h-full transition-[width,background-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                      group.isMet ? 'bg-[#059669]' : 'bg-[#DC2626]'
+                      group.isMet ? 'bg-[#1E6B52]' : 'bg-[#2D6A4F]'
                     }`}
                     style={{ width: `${group.earnedPercentage}%` }}
                   />
                   {group.inProgressPercentage > 0 && (
                     <span
-                      className="block h-full bg-[#D97706] transition-[width,background-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                      className="block h-full bg-[#C47F17] transition-[width,background-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
                       style={{ width: `${group.inProgressPercentage}%` }}
                     />
                   )}
@@ -191,11 +231,11 @@ export const CategoryGridView: React.FC<CategoryGridViewProps> = ({
               </span>
 
               {/* Footer Meta */}
-              <span className="pt-2.5 border-t border-[#EAE6E1] flex items-center justify-between gap-2 text-xs text-[#52525B] w-full tabular-nums">
+              <span className="pt-2.5 border-t border-[#E2DDD0] flex items-center justify-between gap-2 text-xs text-[#575248] w-full tabular-nums">
                 <span>
                   {group.metCategoryCount}/{group.categoryCount} กลุ่มวิชาผ่านเกณฑ์
                 </span>
-                <span className="font-semibold text-[#18181B]">{group.earnedPercentage}%</span>
+                <span className="font-semibold text-[#23211C]">{group.earnedPercentage}%</span>
               </span>
             </button>
           );
@@ -204,25 +244,38 @@ export const CategoryGridView: React.FC<CategoryGridViewProps> = ({
 
       {/* Level 2: Filtered Curriculum Categories */}
       <div className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-[#52525B]">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-[#575248]">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-semibold text-[#18181B]">
+            <span className="font-semibold text-[#23211C]">
               {activeGroup ? activeGroup.numberedTitleTH : 'กลุ่มวิชาย่อยทั้งหมด'}
             </span>
-            <span className="px-2.5 py-0.5 rounded-full bg-[#FFFFFF] border border-[#EAE6E1] text-xs font-medium text-[#52525B] tabular-nums">
+            <span className="px-2.5 py-0.5 rounded-full bg-[#FCFBF7] border border-[#E2DDD0] text-xs font-medium text-[#575248] tabular-nums">
               แสดง {visibleCategories.length} จาก {totalCategoryCount} กลุ่มวิชา
             </span>
           </div>
 
-          {activeGroup && (
-            <button
-              type="button"
-              onClick={() => setSelectedGroup('all')}
-              className="text-xs font-semibold text-[#B91C1C] hover:text-[#DC2626] underline underline-offset-4 cursor-pointer rounded px-1 py-0.5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F7]"
-            >
-              แสดงทุกหมวดวิชา
-            </button>
-          )}
+          <div className="flex flex-wrap items-center gap-3">
+            {expandableCategoryIds.length > 0 && (
+              <button
+                type="button"
+                onClick={handleToggleAllCategories}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#575248] hover:text-[#1E563F] bg-[#FCFBF7] hover:bg-[#EAF2ED] border border-[#E2DDD0] hover:border-[#B8D4C3] px-2.5 py-1 rounded-lg transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5F2EB]"
+              >
+                <ChevronsUpDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>{allVisibleExpanded ? 'พับรายวิชาทั้งหมด' : 'กางรายวิชาทุกหมวด'}</span>
+              </button>
+            )}
+
+            {activeGroup && (
+              <button
+                type="button"
+                onClick={() => setSelectedGroup('all')}
+                className="text-xs font-semibold text-[#1E563F] hover:text-[#2D6A4F] underline underline-offset-4 cursor-pointer rounded px-1 py-0.5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5F2EB]"
+              >
+                แสดงทุกหมวดวิชา
+              </button>
+            )}
+          </div>
         </div>
 
         <div
@@ -234,6 +287,8 @@ export const CategoryGridView: React.FC<CategoryGridViewProps> = ({
               key={category.id}
               category={category}
               curriculumId={curriculumId}
+              isExpanded={expandedCategoryIds.has(category.id)}
+              onToggleExpand={() => handleToggleSingleCategory(category.id)}
             />
           ))}
         </div>

@@ -196,8 +196,10 @@ describe('App Component', () => {
     expect(screen.getByText('3.35')).toBeDefined();
     expect(screen.getByText('รีเซ็ต / อัปโหลดใหม่')).toBeDefined();
 
-    // Consolidated Top Summary shows single Earned Credits ratio (not duplicated 3x)
+    // Consolidated Top Summary shows single Earned Credits ratio (not duplicated 3x) and total in-progress credits
     expect(screen.getAllByText(/\/ 135 นก\./)).toHaveLength(1);
+    expect(screen.getByText('6 นก.')).toBeDefined();
+    expect(screen.getByText('รวมลงเรียน 33 จาก 135 นก.')).toBeDefined();
     expect(screen.getByText('ยังไม่ผ่านเกณฑ์สำเร็จการศึกษา')).toBeDefined();
     expect(screen.getByText('แผนการศึกษาทางเลือก (Alternative Study Track)')).toBeDefined();
 
@@ -243,7 +245,7 @@ describe('App Component', () => {
 
     // Jump to In-Progress tab via Top Summary shortcut pill
     const inProgressPill = screen.getByRole('button', {
-      name: /กำลังเรียนเทอมนี้ 2 วิชา/,
+      name: /กำลังเรียนเทอมนี้ 2 วิชา \(6 นก\.\)/,
     });
     fireEvent.click(inProgressPill);
 
