@@ -116,6 +116,7 @@ describe('Credit Audit Calculator Model', () => {
       const audit = auditGraduation(mockStudent, mockCourses, 'special_problem');
       expect(audit.isEligibleToGraduate).toBe(false);
       expect(audit.totalEarned).toBe(18); // 9 + 6 + 3
+      expect(audit.totalInProgress).toBe(3);
       expect(audit.totalRequired).toBe(135);
       expect(audit.currentPath).toBe('special_problem');
       expect(audit.inProgressCourses.length).toBe(1);

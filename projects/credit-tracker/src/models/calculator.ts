@@ -272,8 +272,9 @@ export function auditGraduation(
     }
   }
 
-  // Total earned credits is the sum of all unique completed courses
+  // Total earned credits is the sum of all unique completed courses; in-progress summed separately
   const totalEarned = completedCourses.reduce((sum, c) => sum + c.credits, 0);
+  const totalInProgress = inProgressCourses.reduce((sum, c) => sum + c.credits, 0);
 
   // Build choice-group lookup by canonical course code
   const choiceGroups = curriculum.mandatoryChoiceGroups ?? [];
@@ -492,6 +493,7 @@ export function auditGraduation(
     studentInfo,
     curriculumId,
     totalEarned,
+    totalInProgress,
     totalRequired,
     cumulativeGPA,
     isEligibleToGraduate,

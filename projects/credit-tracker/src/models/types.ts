@@ -110,6 +110,7 @@ export interface AuditResult {
   studentInfo: StudentInfo;
   curriculumId: CurriculumId;
   totalEarned: number;
+  totalInProgress: number;
   totalRequired: number;
   cumulativeGPA: number;
   isEligibleToGraduate: boolean;
