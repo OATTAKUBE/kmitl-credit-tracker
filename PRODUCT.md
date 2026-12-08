@@ -42,7 +42,7 @@ A student-built, zero-backend graduation audit tool tailored specifically to KMI
 ## Brand Commitments
 
 - **Product name:** KMITL Credit Tracker
-- **Binding visual constraint (`ADR-0003`):** Personal project identity using a light-only **Pearl White & Red** aesthetic; explicitly avoids KMITL's institutional orange palette and avoids dark-mode slate/indigo defaults.
+- **Binding visual constraint (`ADR-0005`, superseding `ADR-0003` palette):** Personal project identity using a glare-free, light-only **Soft Oat Paper & Botanical Sage** aesthetic (`#F5F2EB` warm oat canvas, `#FCFBF7` warm cream cards, `#23211C` charcoal ink, `#2D6A4F` botanical sage primary accent, `#1E6B52` deep moss passed, `#8F5407` honey ochre in-progress, `#9E382E` muted terracotta missing/error); explicitly avoids KMITL's institutional orange palette, harsh bright white/crimson glare, and dark-mode slate/indigo defaults.
 
 ## Evidence on Hand
 

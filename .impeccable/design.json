@@ -1,0 +1,239 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T13:15:00Z",
+  "title": "Design System: KMITL Credit Tracker",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Botanical Sage",
+        "canonical": "#2D6A4F",
+        "tonalRamp": [
+          "#0E241A",
+          "#153628",
+          "#1E563F",
+          "#2D6A4F",
+          "#458468",
+          "#76AC93",
+          "#B8D4C3",
+          "#EAF2ED"
+        ]
+      },
+      "oat-canvas": {
+        "role": "neutral",
+        "displayName": "Warm Oat Paper",
+        "canonical": "#F5F2EB",
+        "tonalRamp": [
+          "#23211C",
+          "#3D3A33",
+          "#575248",
+          "#6C665A",
+          "#9B9486",
+          "#CFC8B8",
+          "#E2DDD0",
+          "#F5F2EB"
+        ]
+      },
+      "cream-surface": {
+        "role": "neutral",
+        "displayName": "Soft Cream Surface",
+        "canonical": "#FCFBF7",
+        "tonalRamp": [
+          "#23211C",
+          "#464239",
+          "#6C665A",
+          "#9B9486",
+          "#C8C1B2",
+          "#E2DDD0",
+          "#EFECE3",
+          "#FCFBF7"
+        ]
+      },
+      "moss-text": {
+        "role": "secondary",
+        "displayName": "Deep Moss Passed",
+        "canonical": "#1E6B52",
+        "tonalRamp": [
+          "#0D3024",
+          "#154D3A",
+          "#1E6B52",
+          "#257A5E",
+          "#48967B",
+          "#80BA9F",
+          "#B4D6C2",
+          "#E8F3EC"
+        ]
+      },
+      "ochre-text": {
+        "role": "tertiary",
+        "displayName": "Honey Ochre In-Progress",
+        "canonical": "#8F5407",
+        "tonalRamp": [
+          "#3D2202",
+          "#613805",
+          "#8F5407",
+          "#C47F17",
+          "#D99A3A",
+          "#E3BA6F",
+          "#E8D19A",
+          "#FBF3DF"
+        ]
+      },
+      "terracotta-text": {
+        "role": "tertiary",
+        "displayName": "Muted Terracotta Missing",
+        "canonical": "#9E382E",
+        "tonalRamp": [
+          "#3D1410",
+          "#6B241D",
+          "#9E382E",
+          "#B44237",
+          "#CA655B",
+          "#DC948C",
+          "#E5BEB9",
+          "#FAEDEB"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display Heading",
+        "purpose": "Student full name in Notebook Summary hero."
+      },
+      "headline": {
+        "displayName": "Section Headline",
+        "purpose": "Workspace section headers and upload dropzone headline."
+      },
+      "title": {
+        "displayName": "Card & Tab Title",
+        "purpose": "Sub-category card titles and workspace tab labels."
+      },
+      "body": {
+        "displayName": "Body Copy",
+        "purpose": "Explanations, English course titles, and upload guide steps."
+      },
+      "label": {
+        "displayName": "Badge & Metric Label",
+        "purpose": "Status chips, tabular credits, and 8-digit course codes."
+      }
+    },
+    "shadows": [
+      {
+        "name": "ambient-xs",
+        "value": "0 1px 2px rgba(35, 33, 28, 0.04)",
+        "purpose": "Subtle hairline card lift on Oat Canvas."
+      },
+      {
+        "name": "ambient-sm",
+        "value": "0 2px 8px rgba(35, 33, 28, 0.06)",
+        "purpose": "Card hover elevation."
+      },
+      {
+        "name": "drag-focus",
+        "value": "0 6px 16px rgba(45, 106, 79, 0.12)",
+        "purpose": "PDF dropzone drag-over elevation."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Fast exponential settling on tabs, filter grids, and expanded course lists."
+      },
+      {
+        "name": "duration-routine",
+        "value": "150ms",
+        "purpose": "Button hover, focus ring, and active scale press feedback."
+      },
+      {
+        "name": "duration-panel",
+        "value": "200ms",
+        "purpose": "Tab panel arrival and Level 3 course accordion reveal."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Active Workspace Tab",
+      "kind": "nav",
+      "refersTo": "tab-active",
+      "description": "Active tab inside the recessed Oat Inset 3-tab audit rail.",
+      "html": "<button type=\"button\" class=\"ds-tab-active\">โครงสร้างหมวดวิชา</button>",
+      "css": ".ds-tab-active { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 14px; border-radius: 12px; border: none; background: var(--color-sage, #2D6A4F); color: var(--color-surface, #FCFBF7); font-size: 14px; font-weight: 600; cursor: pointer; transition: background-color 150ms ease, transform 150ms ease; } .ds-tab-active:hover { background: var(--color-sage-hover, #21513C); } .ds-tab-active:focus-visible { outline: 2px solid var(--color-sage, #2D6A4F); outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Header Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Header reset and secondary action trigger on Soft Cream surface.",
+      "html": "<button type=\"button\" class=\"ds-btn-secondary\">รีเซ็ต / อัปโหลดใหม่</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 12px; background: var(--color-surface, #FCFBF7); color: var(--color-ink-primary, #23211C); border: 1px solid var(--color-border-oat, #E2DDD0); font-size: 12px; font-weight: 500; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease; } .ds-btn-secondary:hover { background: var(--color-sage-tint, #EAF2ED); border-color: var(--color-sage-border, #B8D4C3); color: var(--color-sage-text, #1E563F); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--color-sage, #2D6A4F); outline-offset: 2px; }"
+    },
+    {
+      "name": "Notebook Metric Tile",
+      "kind": "card",
+      "refersTo": "metric-inset",
+      "description": "Recessed Oat Inset tile displaying tabular credit and GPA figures.",
+      "html": "<div class=\"ds-metric-tile\"><div class=\"ds-metric-label\">เรียนผ่านแล้ว (สะสม)</div><div class=\"ds-metric-value\">85 <span>/ 135 นก.</span></div></div>",
+      "css": ".ds-metric-tile { background: var(--color-surface-subtle, #EFECE3); border: 1px solid var(--color-border-oat, #E2DDD0); border-radius: 16px; padding: 12px; text-align: center; } .ds-metric-label { font-size: 12px; font-weight: 500; color: var(--color-ink-secondary, #575248); margin-bottom: 4px; } .ds-metric-value { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--color-sage-text, #1E563F); } .ds-metric-value span { font-size: 12px; font-weight: 400; color: var(--color-ink-secondary, #575248); }"
+    },
+    {
+      "name": "Status Badges",
+      "kind": "chip",
+      "refersTo": "chip-passed",
+      "description": "Semantic graduation status chips with icon-backed color separation.",
+      "html": "<div class=\"ds-chips\"><span class=\"ds-chip-passed\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M22 11.08V12a10 10 0 1 1-5.93-9.14\"/><polyline points=\"22 4 12 14.01 9 11.01\"/></svg>ผ่านแล้ว</span><span class=\"ds-chip-ip\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><polyline points=\"12 6 12 12 16 14\"/></svg>กำลังเรียน 18 นก.</span><span class=\"ds-chip-miss\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"12\" y1=\"8\" x2=\"12\" y2=\"12\"/><line x1=\"12\" y1=\"16\" x2=\"12.01\" y2=\"16\"/></svg>05506233</span></div>",
+      "css": ".ds-chips { display: flex; flex-wrap: wrap; gap: 8px; } .ds-chip-passed { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 9999px; font-size: 12px; font-weight: 600; background: var(--color-moss-tint, #E8F3EC); color: var(--color-moss-text, #1E6B52); border: 1px solid var(--color-moss-border, #B4D6C2); } .ds-chip-ip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 9999px; font-size: 12px; font-weight: 600; background: var(--color-ochre-tint, #FBF3DF); color: var(--color-ochre-text, #8F5407); border: 1px solid var(--color-ochre-border, #E8D19A); } .ds-chip-miss { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 6px; font-family: monospace; font-size: 12px; font-weight: 600; background: var(--color-terracotta-tint, #FAEDEB); color: var(--color-terracotta-text, #9E382E); border: 1px solid var(--color-terracotta-border, #E5BEB9); }"
+    },
+    {
+      "name": "Credit Horizon Strip",
+      "kind": "custom",
+      "description": "Proportional horizontal bar showing earned Botanical Sage and in-progress Honey Ochre credits.",
+      "html": "<div class=\"ds-horizon\"><div class=\"ds-horizon-earned\"></div><div class=\"ds-horizon-ip\"></div></div>",
+      "css": ".ds-horizon { width: 100%; height: 10px; border-radius: 9999px; background: var(--color-surface-subtle, #EFECE3); border: 1px solid var(--color-border-oat, #E2DDD0); overflow: hidden; display: flex; } .ds-horizon-earned { width: 63%; height: 100%; background: var(--color-sage, #2D6A4F); } .ds-horizon-ip { width: 13%; height: 100%; background: var(--color-ochre, #C47F17); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Calm Academic Field Notebook",
+    "overview": "KMITL Credit Tracker adopts an unbleached, glare-free light visual system inspired by study notebooks and botanical reference sheets designed for sustained reading. Rather than sterile stark-white SaaS surfaces and jarring crimson highlights, the interface rests on Warm Oat Paper backgrounds paired with Soft Cream cards, warm charcoal ink, and calm Botanical Sage controls.\n\nInformation hierarchy favors immediate scanability under academic stakes: a two-column Notebook Summary compresses student identity, dual-arc progress gauge, a unified Credit Horizon strip, four tabular metric tiles, and the Alternative Study Track selector into the upper viewport, bringing the 3-tab audit workspace cleanly above the fold.",
+    "keyCharacteristics": [
+      "Glare-free Warm Oat Paper canvas (oat-canvas) with Soft Cream elevated containers (cream-surface) and recessed Oat Inset panels (oat-inset).",
+      "Clear chromatic separation between primary Botanical Sage actions (primary), Deep Moss graduation completion (moss-text), Honey Ochre in-progress status (ochre-text), and Muted Terracotta missing courses/errors (terracotta-text).",
+      "Tabular numerals (tabular-nums) across all credit counts, ratios, course codes, and percentages for steady vertical alignment.",
+      "Hairline-divided reading lists (divide-y) inside Mandatory Missing and In-Progress tabs to prevent boxed-card fatigue."
+    ],
+    "rules": [
+      {
+        "name": "The Unmistakable State Separation Rule",
+        "body": "Never borrow Botanical Sage (primary) for missing-course alerts or Honey Ochre for primary navigation. Passed uses Deep Moss (moss-text on moss-tint), active semester work uses Honey Ochre (ochre-text on ochre-tint), and unpassed/error items use Muted Terracotta (terracotta-text on terracotta-tint), always paired with explicit lucide-react icons and Thai labels.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Alignment Rule",
+        "body": "Every credit count, GPA readout, percentage, and 8-digit KMITL course code applies tabular-nums so numbers align vertically when switching tracks or curricula live.",
+        "section": "typography"
+      },
+      {
+        "name": "The Quiet Layering Rule",
+        "body": "Containers rest cleanly with 1px warm sand borders and minimal shadow; never add decorative colored glow halos or hard offset drop shadows.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep all text-on-surface combinations at WCAG AA contrast (>= 4.5:1) using ink-primary (#23211C), ink-secondary (#575248), and semantic foreground tokens (moss-text, ochre-text, terracotta-text).",
+      "Do preserve prefers-reduced-motion: reduce alternatives that remove spatial transform movement while retaining 120ms color/opacity feedback.",
+      "Do pair every status chip and warning with lucide-react icons and explicit Thai copy."
+    ],
+    "donts": [
+      "Don't reintroduce pure #FFFFFF page/card glare, harsh #DC2626 crimson accents, KMITL institutional orange, or dark-mode slate-900/indigo- classes (ADR-0005).",
+      "Don't stack rounded cards inside rounded cards inside dense course lists (MissingCoursesView, InProgressView); use hairline row dividers instead.",
+      "Don't load external font stylesheets or transmit student transcript data over the network."
+    ]
+  }
+}
